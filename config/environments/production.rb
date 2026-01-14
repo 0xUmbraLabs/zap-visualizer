@@ -54,7 +54,6 @@ Rails.application.configure do
 
   # Trust proxies for SSL termination
   config.action_dispatch.trusted_proxies = [ :RemoteIpProxy, IPAddr.new("0.0.0.0/0"), IPAddr.new("::/0") ]
-  config.active_record.legacy_connection_handling = false
 
   # Log to STDOUT by default
   config.logger = ActiveSupport::Logger.new(STDOUT)
