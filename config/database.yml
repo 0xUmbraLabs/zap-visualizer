@@ -17,6 +17,6 @@ test:
 
 production:
   <<: *default
-  database: zap_visualizer_production
+  database: <%= ENV.fetch("DATABASE_NAME") { "zap_visualizer_production" } %>
   username: <%= ENV.fetch("DATABASE_USERNAME") { "zap_visualizer" } %>
   password: <%= ENV["ZAP_VISUALIZER_DATABASE_PASSWORD"] %>

@@ -42,13 +42,14 @@ env:
     PORT: "3000"
     PUPPETEER_EXECUTABLE_PATH: "/usr/bin/chromium"
     MOCK_NOSTR: "true"
-    DATABASE_HOST: "161.33.167.250"
+    DATABASE_HOST: "zap_visualizer-db"
     DATABASE_PORT: "5432"
     DATABASE_USERNAME: "postgres"
+    DATABASE_NAME: "zap_visualizer_production"
   secret:
     - RAILS_MASTER_KEY
+    - DATABASE_PASSWORD
     - ZAP_VISUALIZER_DATABASE_PASSWORD
-    - POSTGRES_PASSWORD
 
 # SSH configuration
 ssh:
