@@ -5,12 +5,17 @@
 service: zap_visualizer
 
 # Name of the container image
-image: <%= ENV.fetch("DOCKER_IMAGE_NAME") { "zap_visualizer" } %>
+# Replace YOUR_DOCKERHUB_USERNAME with your actual Docker Hub username
+image: 0xumbra/zap_visualizer
 
 # Deploy to these servers
 servers:
   web:
     - 161.33.167.250
+
+# Proxy configuration
+proxy:
+  app_port: 3000
 
 # Or use environment variable (uncomment below):
 # servers:
@@ -19,13 +24,14 @@ servers:
 
 # Credentials for your image host
 registry:
-  username: <%= ENV.fetch("DOCKER_REGISTRY_USERNAME") { "your-username" } %>
+  username: 0xumbra
   password:
     - KAMAL_REGISTRY_PASSWORD
 
-# Configure builder for remote ARM64 build
+# Configure builder
+# Build on VPS via SSH (no remote builder needed)
 builder:
-  remote: ssh://ubuntu@161.33.167.250/docker
+  remote: ssh://ubuntu@161.33.167.250
   arch: arm64
 
 # Environment variables
@@ -33,12 +39,16 @@ env:
   clear:
     RAILS_SERVE_STATIC_FILES: "true"
     RAILS_ENV: "production"
-    PORT: "80"
+    PORT: "3000"
     PUPPETEER_EXECUTABLE_PATH: "/usr/bin/chromium"
     MOCK_NOSTR: "true"
+    DATABASE_HOST: "161.33.167.250"
+    DATABASE_PORT: "5432"
+    DATABASE_USERNAME: "postgres"
   secret:
     - RAILS_MASTER_KEY
     - ZAP_VISUALIZER_DATABASE_PASSWORD
+    - POSTGRES_PASSWORD
 
 # SSH configuration
 ssh:
