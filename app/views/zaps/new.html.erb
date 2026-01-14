@@ -1,0 +1,17 @@
+<div class="max-w-md mx-auto mt-12">
+  <h1 class="text-2xl font-bold mb-6">Zap Visualizer</h1>
+  <%= form_with url: zaps_path, method: :post do %>
+    <div class="mb-4">
+      <%= label_tag :npub, "Enter npub:", class: "block mb-2" %>
+      <%= text_field_tag :npub, params[:npub], 
+            placeholder: "npub1...", 
+            class: "w-full px-3 py-2 border rounded" %>
+    </div>
+    <%= submit_tag "Fetch Zaps", class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 cursor-pointer" %>
+  <% end %>
+  <% if flash[:alert] %>
+    <div class="mt-4 p-3 bg-red-100 text-red-700 rounded">
+      <%= flash[:alert] %>
+    </div>
+  <% end %>
+</div>

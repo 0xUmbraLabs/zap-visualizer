@@ -1,0 +1,62 @@
+# Kamal deployment configuration for Umbra: Zap Visualizer
+# See https://kamal-deploy.org/docs/configuration/
+
+# Name of your application
+service: zap_visualizer
+
+# Name of the container image
+image: <%= ENV.fetch("DOCKER_IMAGE_NAME") { "zap_visualizer" } %>
+
+# Deploy to these servers
+servers:
+  web:
+    - 161.33.167.250
+
+# Or use environment variable (uncomment below):
+# servers:
+#   web:
+#     - <%= ENV.fetch("KAMAL_SERVER_IP") { "" } %>
+
+# Credentials for your image host
+registry:
+  username: <%= ENV.fetch("DOCKER_REGISTRY_USERNAME") { "your-username" } %>
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+# Configure builder for remote ARM64 build
+builder:
+  remote: ssh://ubuntu@161.33.167.250/docker
+  arch: arm64
+
+# Environment variables
+env:
+  clear:
+    RAILS_SERVE_STATIC_FILES: "true"
+    RAILS_ENV: "production"
+    PORT: "80"
+    PUPPETEER_EXECUTABLE_PATH: "/usr/bin/chromium"
+    MOCK_NOSTR: "true"
+  secret:
+    - RAILS_MASTER_KEY
+    - ZAP_VISUALIZER_DATABASE_PASSWORD
+
+# SSH configuration
+ssh:
+  user: ubuntu
+  port: 22
+
+# Persistent volumes
+volumes:
+  - "postgres_data:/var/lib/postgresql/data"
+
+# Accessory services
+accessories:
+  db:
+    image: postgres:16-alpine
+    host: 161.33.167.250
+    port: 5432
+    env:
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - postgres_data:/var/lib/postgresql/data

@@ -1,0 +1,17 @@
+<div id="image_generation_<%= npub %>" class="mt-8 text-center">
+  <div class="inline-block bg-red-600/20 border border-red-500 text-white font-bold py-3 px-8 rounded shadow-lg">
+    <div class="flex items-center space-x-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.998-.833-2.732 0L4.34 16.5c-.77.833.192 2.5 1.732 2.5z" />
+      </svg>
+      <span>IMAGE GENERATION FAILED</span>
+    </div>
+  </div>
+  <p class="text-red-400 text-sm mt-2"><%= error_message %></p>
+  <%= button_to capture_zap_path(npub), 
+        method: :post,
+        class: "mt-4 inline-block bg-red-600 hover:bg-red-500 text-white font-bold py-2 px-6 rounded shadow-lg transition-transform transform hover:scale-105",
+        form: { data: { turbo_stream: true } } do %>
+    RETRY
+  <% end %>
+</div>

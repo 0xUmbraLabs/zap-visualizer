@@ -1,0 +1,22 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  host: 127.0.0.1
+  username: postgres
+  password: password
+  port: 5432
+
+development:
+  <<: *default
+  database: zap_visualizer_development
+
+test:
+  <<: *default
+  database: zap_visualizer_test
+
+production:
+  <<: *default
+  database: zap_visualizer_production
+  username: zap_visualizer
+  password: <%= ENV["ZAP_VISUALIZER_DATABASE_PASSWORD"] %>
