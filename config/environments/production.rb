@@ -50,7 +50,10 @@ Rails.application.configure do
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   # Disabled because Kamal proxy handles SSL termination
-  # config.force_ssl = true
+  config.force_ssl = false
+
+  # Prevent browser auto-upgrade to HTTPS
+  config.ssl_options = { redirect: false }
 
   # Trust proxies for SSL termination
   config.action_dispatch.trusted_proxies = [ :RemoteIpProxy, IPAddr.new("0.0.0.0/0"), IPAddr.new("::/0") ]
