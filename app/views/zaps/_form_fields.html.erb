@@ -4,18 +4,6 @@
         placeholder: "npub1...", 
         class: "w-full px-4 py-3 bg-slate-900 border border-slate-600 rounded text-white font-mono placeholder-slate-500 focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 transition-colors text-sm md:text-base" %>
 </div>
-<div class="mb-4">
-  <%= label_tag :timeframe, "TIME FRAME", class: "block text-xs font-mono mb-2 tracking-wider", style: "color: #22c55e" %>
-  <%= select_tag :timeframe, 
-        options_for_select([
-          ["ALL TIME", "all"],
-          ["LAST 7 DAYS", "7d"],
-          ["LAST 30 DAYS", "30d"],
-          ["LAST 90 DAYS", "90d"],
-          ["LAST YEAR", "365d"]
-        ], params[:timeframe] || "all"),
-        class: "w-full px-4 py-3 bg-slate-900 border border-slate-600 rounded text-white font-mono focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 transition-colors text-sm md:text-base" %>
-</div>
 <div class="mb-6">
   <%= label_tag :theme, "VISUAL THEME", class: "block text-xs font-mono mb-2 tracking-wider", style: "color: #22c55e" %>
   <div class="grid grid-cols-5 gap-2">

@@ -201,41 +201,47 @@
   </div>
   <!-- Main content -->
   <div class="flex-1 flex flex-col items-center w-full max-w-xl md:max-w-3xl mx-auto relative z-20">
-    <!-- Identity Card Section - Balanced and prominent -->
-    <div class="w-full mb-8 flex items-center gap-6 md:gap-8 bg-slate-900/50 border border-slate-700 rounded-2xl p-6 md:p-8">
-      <!-- Avatar - Larger and more prominent -->
-      <div class="w-24 h-24 md:w-32 md:h-32 rounded-full border-3 avatar-glow flex-shrink-0 overflow-hidden shadow-2xl" style="border-color: <%= btn_primary %>">
+    <!-- Identity Card Section - Enhanced and more prominent -->
+    <div class="w-full mb-10 flex flex-col md:flex-row items-center gap-8 md:gap-10 bg-slate-900/60 border border-slate-700/50 rounded-3xl p-8 md:p-12 backdrop-blur-sm">
+      <!-- Avatar - Larger and commanding -->
+      <div class="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 avatar-glow flex-shrink-0 overflow-hidden shadow-2xl relative" style="border-color: <%= btn_primary %>">
         <img src="<%= avatar_url %>" alt="Avatar" class="w-full h-full object-cover" />
+        <!-- Decorative ring element -->
+        <div class="absolute inset-0 rounded-full border-2 border-transparent" style="border-color: <%= btn_secondary %>; opacity: 0.5;"></div>
       </div>
       <!-- Name and npub -->
-      <div class="flex-1 min-w-0">
-        <h2 class="text-2xl md:text-4xl font-bold text-white font-orbitron mb-2 glitch" data-text="<%= display_name %>"><%= display_name %></h2>
-        <p class="text-xs md:text-sm opacity-70 font-jetbeans truncate mb-3"><%= @npub %></p>
+      <div class="flex-1 text-center md:text-left">
+        <h2 class="text-3xl md:text-5xl font-bold text-white font-orbitron mb-3 glitch" data-text="<%= display_name %>"><%= display_name %></h2>
+        <p class="text-sm md:text-base opacity-70 font-jetbeans truncate mb-6"><%= @npub %></p>
         <!-- Quick stats in identity card -->
-        <div class="flex gap-4">
+        <div class="flex justify-center md:justify-start gap-8">
           <div class="text-center">
-            <div class="text-xs opacity-50 font-jetbeans">ZAPS</div>
-            <div class="text-lg font-bold font-orbitron" style="color: <%= btn_primary %>"><%= @recent_zaps.count %></div>
+            <div class="text-xs opacity-50 font-jetbeans mb-1">ZAPS</div>
+            <div class="text-xl md:text-2xl font-bold font-orbitron" style="color: <%= btn_primary %>"><%= @recent_zaps.count %></div>
           </div>
           <div class="text-center">
-            <div class="text-xs opacity-50 font-jetbeans">AVG</div>
-            <div class="text-lg font-bold font-orbitron" style="color: <%= btn_secondary %>"><%= number_with_delimiter(@recent_zaps.any? ? @total_sats / @recent_zaps.count : 0) %></div>
+            <div class="text-xs opacity-50 font-jetbeans mb-1">AVG</div>
+            <div class="text-xl md:text-2xl font-bold font-orbitron" style="color: <%= btn_secondary %>"><%= number_with_delimiter(@recent_zaps.any? ? @total_sats / @recent_zaps.count : 0) %></div>
+          </div>
+          <div class="text-center">
+            <div class="text-xs opacity-50 font-jetbeans mb-1">MAX</div>
+            <div class="text-xl md:text-2xl font-bold font-orbitron text-white"><%= number_with_delimiter(@recent_zaps.map { |z| z[:amount_sats] }.max || 0) %></div>
           </div>
         </div>
       </div>
     </div>
     <!-- Stats Card -->
-    <div class="w-full <%= theme_colors[:bg_light] %> border-2 rounded-xl p-6 md:p-10 mb-6 relative overflow-hidden" style="border-color: <%= btn_primary %>; box-shadow: 0 0 40px rgba(168, 85, 247, 0.3);">
+    <div class="w-full <%= theme_colors[:bg_light] %> border-2 rounded-xl p-8 md:p-12 mb-6 relative overflow-hidden" style="border-color: <%= btn_primary %>; box-shadow: 0 0 40px rgba(168, 85, 247, 0.3);">
       <!-- Decorative header badge -->
       <div class="absolute top-0 right-0 text-black text-xs md:text-sm font-bold px-3 md:px-4 py-1 md:py-2 font-orbitron" style="background-color: <%= btn_primary %>">
         NOSTR_SECURE
       </div>
       <div class="text-center mb-6 md:mb-8">
-        <div class="text-sm md:text-lg opacity-70 font-jetbeans mb-2">TOTAL SATS</div>
-        <div class="text-6xl md:text-8xl font-black font-orbitron mb-2 glitch" style="color: <%= btn_secondary %>; text-shadow: 0 0 20px <%= btn_secondary %>;" data-text="<%= number_with_delimiter(@total_sats) %>">
+        <div class="text-sm md:text-lg opacity-70 font-jetbeans mb-3">TOTAL SATS</div>
+        <div class="text-5xl md:text-7xl font-black font-orbitron mb-2 glitch" style="color: <%= btn_secondary %>; text-shadow: 0 0 20px <%= btn_secondary %>;" data-text="<%= number_with_delimiter(@total_sats) %>">
           <%= number_with_delimiter(@total_sats) %>
         </div>
-        <div class="text-2xl md:text-4xl opacity-50">⚡</div>
+        <div class="text-2xl md:text-3xl opacity-50">⚡</div>
       </div>
       <div class="grid grid-cols-3 gap-3 md:gap-4 mb-6 md:mb-8">
         <div class="text-center border border-slate-600 rounded-lg p-3 md:p-4 hover:border-<%= hover_color %> transition-colors">
@@ -250,6 +256,12 @@
           <div class="text-[10px] md:text-xs opacity-60 mb-1 font-jetbeans">MAX</div>
           <div class="text-lg md:text-2xl font-bold text-white font-orbitron"><%= number_with_delimiter(@recent_zaps.map { |z| z[:amount_sats] }.max || 0) %></div>
         </div>
+      </div>
+      <!-- Visual separator -->
+      <div class="w-full flex items-center justify-center gap-4 my-2 opacity-30">
+        <div class="h-px flex-1" style="background: linear-gradient(90deg, transparent, <%= btn_primary %>);"></div>
+        <div class="text-xl" style="color: <%= btn_primary %>">◈</div>
+        <div class="h-px flex-1" style="background: linear-gradient(90deg, <%= btn_primary %>, transparent);"></div>
       </div>
       <!-- Bio/Quote Section (Terminal style) -->
       <div class="w-full bg-black/50 border border-slate-600 rounded-lg p-4 md:p-6 font-jetbeans text-sm md:text-base">
@@ -357,7 +369,7 @@
       <div class="flex justify-center gap-2 flex-wrap">
         <% ZapsController::THEME_COLORS.each do |theme_name, colors| %>
           <% is_active = theme_name == @theme %>
-          <%= link_to zap_path(@npub, timeframe: @timeframe, theme: theme_name),
+          <%= link_to zap_path(@npub, theme: theme_name),
                 class: "w-8 h-8 rounded-full border-2 transition-all hover:scale-110 #{"ring-2 ring-offset-2 ring-offset-slate-900" if is_active}",
                 style: "background-color: #{colors[:primary]}; border-color: #{is_active ? colors[:secondary] : 'transparent'};",
                 title: theme_name.upcase do %>
