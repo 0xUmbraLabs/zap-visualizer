@@ -9,8 +9,15 @@ Rails.application.routes.draw do
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
 
-  # Defines the root path route ("/")
   root "zaps#new"
+
+  resource :session, only: [ :new, :create, :destroy ]
+  get "login", to: "sessions#new", as: :login
+  post "login", to: "sessions#create"
+  delete "logout", to: "sessions#destroy", as: :logout
+
+  get "signup", to: redirect("/login"), as: :new_registration
+  get "password/reset", to: redirect("/login"), as: :new_password_reset
 
   resources :zaps, only: [ :show, :create ], param: :npub do
     member do

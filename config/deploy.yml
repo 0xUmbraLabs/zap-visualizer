@@ -42,6 +42,7 @@ env:
     PORT: "3000"
     PUPPETEER_EXECUTABLE_PATH: "/usr/bin/chromium"
     MOCK_NOSTR: "true"
+    ASSUME_SSL: "false"
     DATABASE_HOST: "zap_visualizer-db"
     DATABASE_PORT: "5432"
     DATABASE_USERNAME: "postgres"

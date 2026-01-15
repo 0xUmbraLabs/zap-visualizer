@@ -1,0 +1,162 @@
+<%= form_with url: session_path, method: :post, local: true, class: "space-y-5" do |f| %>
+  <!-- Email Field -->
+  <div class="group">
+    <%= label_tag :email, "EMAIL ADDRESS",
+          class: "block text-xs font-mono mb-2 tracking-wider",
+          style: "color: #22c55e",
+          for: "email-input" %>
+      <%= email_field_tag :email, params[:email],
+          id: "email-input",
+          autocomplete: "email",
+          placeholder: "you@example.com",
+          required: true,
+          aria: {
+            describedby: "email-hint email-error",
+            invalid: flash[:alert].present? && flash[:alert] =~ /email/i ? "true" : "false"
+          },
+          class: "w-full px-4 py-3 bg-slate-900 border border-slate-600 rounded-lg text-white font-mono placeholder-slate-500 focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all duration-200 text-sm md:text-base group-hover:border-slate-500" %>
+      <p id="email-hint" class="mt-1 text-[10px] text-slate-500 font-mono">
+        Enter the email associated with your account
+      </p>
+      <% if flash[:alert] && flash[:alert] =~ /email/i %>
+        <p id="email-error" class="mt-1 text-xs text-red-400 font-mono flex items-center gap-1" role="alert">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+          </svg>
+          <%= flash[:alert].gsub(/Email: /, "") %>
+        </p>
+      <% end %>
+    </div>
+    <!-- Password Field -->
+    <div class="group">
+      <%= label_tag :password, "PASSWORD",
+          class: "block text-xs font-mono mb-2 tracking-wider",
+          style: "color: #22c55e",
+          for: "password-input" %>
+        <div class="relative">
+          <%= password_field_tag :password, nil,
+            id: "password-input",
+            autocomplete: "current-password",
+            placeholder: "••••••••",
+            required: true,
+            minlength: 8,
+            aria: {
+              describedby: "password-hint password-error password-strength",
+              haspopup: "listbox",
+              controls: "password-requirements"
+            },
+            class: "w-full px-4 py-3 pr-12 bg-slate-900 border border-slate-600 rounded-lg text-white font-mono placeholder-slate-500 focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all duration-200 text-sm md:text-base group-hover:border-slate-500" %>
+          <!-- Password Visibility Toggle -->
+          <button type="button"
+              id="toggle-password"
+              aria-label="Show password"
+              aria-pressed="false"
+              aria-controls="password-input"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-green-400 focus:outline-none focus:ring-2 focus:ring-green-500/50 rounded p-1 transition-colors"
+              onclick="togglePasswordVisibility()">
+            <svg id="eye-open" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <svg id="eye-closed" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+            </svg>
+          </button>
+        </div>
+        <!-- Password Hint & Error -->
+        <div class="flex items-start justify-between gap-4 mt-1">
+          <p id="password-hint" class="text-[10px] text-slate-500 font-mono flex-1">
+            Minimum 8 characters
+          </p>
+          <% if flash[:alert] && flash[:alert] =~ /password/i %>
+            <p id="password-error" class="text-xs text-red-400 font-mono flex items-center gap-1" role="alert">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+              </svg>
+              <%= flash[:alert].gsub(/Password: /, "") %>
+            </p>
+          <% end %>
+        </div>
+      </div>
+      <!-- Remember Me & Forgot Password -->
+      <div class="flex items-center justify-between">
+        <label class="flex items-center gap-3 cursor-pointer group">
+          <%= check_box_tag :remember_me, "1", false,
+            class: "w-4 h-4 rounded border-slate-600 bg-slate-900 text-green-500 focus:ring-green-500/50 focus:ring-offset-0 focus:ring-2 cursor-pointer transition-all",
+            aria: { describedby: "remember-hint" } %>
+          <span id="remember-hint" class="text-xs text-slate-400 font-mono group-hover:text-slate-300 transition-colors">
+            Stay signed in
+          </span>
+        </label>
+        <%= link_to "Forgot password?",
+          new_password_reset_path,
+          class: "text-xs font-mono hover:text-green-400 focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:ring-offset-2 rounded transition-colors",
+          style: "color: #22c55e",
+          aria: { label: "Reset your password" } %>
+      </div>
+      <!-- Submit Button -->
+      <%= submit_tag "ACCESS TERMINAL",
+        class: "w-full font-bold py-3.5 px-4 rounded-lg shadow-lg transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] cursor-pointer font-mono tracking-wider text-sm md:text-base focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100",
+        style: "background-color: #22c55e; color: #0a0a0a;",
+        aria: { describedby: "submit-hint" } %>
+      <p id="submit-hint" class="text-center text-[10px] text-slate-500 font-mono sr-only">
+        Press Enter or click to sign in to your account
+      </p>
+    <% end %>
+    <!-- Sign Up Link -->
+    <div class="text-center pt-4 border-t border-slate-700">
+      <p class="text-xs text-slate-400 font-mono">
+        New to the network?
+        <%= link_to "Create account",
+          new_registration_path,
+          class: "ml-2 font-bold hover:text-green-400 focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:ring-offset-2 rounded transition-colors",
+          style: "color: #22c55e",
+          aria: { label: "Create a new account" } %>
+      </p>
+    </div>
+    <!-- Accessibility: Screen Reader Only Announcements -->
+    <div aria-live="polite" aria-atomic="true" class="sr-only" id="a11y-announcements">
+      <% if flash[:alert] %>
+        <p role="status">There was an error with your login. Please check the highlighted fields.</p>
+      <% end %>
+    </div>
+    <script>
+      function togglePasswordVisibility() {
+        const passwordInput = document.getElementById('password-input');
+        const toggleButton = document.getElementById('toggle-password');
+        const eyeOpen = document.getElementById('eye-open');
+        const eyeClosed = document.getElementById('eye-closed');
+        const isPassword = passwordInput.type === 'password';
+
+        // Toggle input type
+        passwordInput.type = isPassword ? 'text' : 'password';
+
+        // Toggle icons
+        eyeOpen.classList.toggle('hidden');
+        eyeClosed.classList.toggle('hidden');
+
+        // Update aria attributes
+        toggleButton.setAttribute('aria-pressed', isPassword ? 'true' : 'false');
+        toggleButton.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+
+        // Announce to screen readers
+        const announcement = document.getElementById('a11y-announcements');
+        const newAnnouncement = document.createElement('p');
+        newAnnouncement.setAttribute('role', 'status');
+        newAnnouncement.textContent = isPassword ? 'Password shown' : 'Password hidden';
+        announcement.appendChild(newAnnouncement);
+
+        // Remove announcement after it's been read
+        setTimeout(() => {
+          newAnnouncement.remove();
+        }, 3000);
+      }
+
+      // Keyboard accessibility: allow toggling with Alt + P
+      document.addEventListener('keydown', function(e) {
+        if (e.altKey && e.key === 'p' && document.activeElement.id === 'password-input') {
+          e.preventDefault();
+          togglePasswordVisibility();
+        }
+      });
+    </script>

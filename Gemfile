@@ -58,3 +58,5 @@ end
 
 
 gem "bech32", "~> 1.5"
+gem "rqrcode"
+gem "rufus-scheduler", "~> 3.9"

@@ -14,7 +14,27 @@ module NostrService
 
     def fetch
       if Rails.env.development? && ENV["MOCK_NOSTR"] == "true"
-        return { total_sats: 884800, recent_zaps: [ { id: "1", amount_sats: 1000, sender: "mock_user", created_at: Time.now } ] }
+        return {
+          total_sats: 884800,
+          recent_zaps: [
+            { id: "1", amount_sats: 50000, sender: "npub1...mock1", created_at: Time.now - 3600 },
+            { id: "2", amount_sats: 21000, sender: "npub1...mock2", created_at: Time.now - 7200 },
+            { id: "3", amount_sats: 8888, sender: "npub1...mock3", created_at: Time.now - 10800 },
+            { id: "4", amount_sats: 100000, sender: "npub1...mock4", created_at: Time.now - 14400 },
+            { id: "5", amount_sats: 5000, sender: "npub1...mock5", created_at: Time.now - 18000 },
+            { id: "6", amount_sats: 25000, sender: "npub1...mock6", created_at: Time.now - 21600 },
+            { id: "7", amount_sats: 15000, sender: "npub1...mock7", created_at: Time.now - 25200 },
+            { id: "8", amount_sats: 4200, sender: "npub1...mock8", created_at: Time.now - 28800 },
+            { id: "9", amount_sats: 30000, sender: "npub1...mock9", created_at: Time.now - 32400 },
+            { id: "10", amount_sats: 77000, sender: "npub1...mock10", created_at: Time.now - 36000 }
+          ],
+          profile: {
+            name: "CyberUser_99",
+            picture: "https://robohash.org/umbra.png?set=set4",
+            about: "Nothing stops the train. Vires in Numeris.",
+            lud16: "sats@primal.net"
+          }
+        }
       end
 
       hex_key = decode_npub_to_hex(@npub)

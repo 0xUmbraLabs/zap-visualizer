@@ -23,40 +23,12 @@ Rails.application.configure do
   # Disable serving static files from `public/`, relying on NGINX/Apache to do so instead.
   # config.public_file_server.enabled = false
 
-  # Compress CSS using a preprocessor.
-  # config.assets.css_compressor = :sass
-
-  # Do not fall back to assets pipeline if a precompiled asset is missed.
-  config.assets.compile = false
-
-  # Enable serving of images, stylesheets, and JavaScripts from an asset server.
-  # config.asset_host = "http://assets.example.com"
-
-  # Specifies the header that your server uses for sending files.
-  # config.action_dispatch.x_sendfile_header = "X-Sendfile" # for Apache
-  # config.action_dispatch.x_sendfile_header = "X-Accel-Redirect" # for NGINX
-
-  # Store uploaded files on the local file system (see config/storage.yml for options).
-  config.active_storage.service = :local
-
-  # Mount Action Cable outside main process or domain.
-  # config.action_cable.mount_path = nil
-  # config.action_cable.url = "wss://example.com/cable"
-  # config.action_cable.allowed_request_origins = [ "http://example.com", /http:\/\/example.*/ ]
-
-  # Assume all access to the app is happening through a SSL-terminating reverse proxy.
-  # This prevents Rails from redirecting to HTTPS
-  config.assume_ssl = true
-
-  # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  # Disabled because Kamal proxy handles SSL termination
+  # Force all URLs to use HTTP since we don't have SSL
   config.force_ssl = false
-
-  # Prevent browser auto-upgrade to HTTPS
   config.ssl_options = { redirect: false }
 
-  # Trust proxies for SSL termination
-  config.action_dispatch.trusted_proxies = [ :RemoteIpProxy, IPAddr.new("0.0.0.0/0"), IPAddr.new("::/0") ]
+  # Trust proxies but ignore X-Forwarded-Proto for URL generation
+  config.action_controller.ip_spoofing_check = false
 
   # Log to STDOUT by default
   config.logger = ActiveSupport::Logger.new(STDOUT)

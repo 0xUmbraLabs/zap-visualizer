@@ -1,0 +1,229 @@
+<!-- Enhanced form fields with cyberpunk theming -->
+<!-- NPUB Input - Terminal Style -->
+<div class="mb-5">
+  <label for="npub" class="block font-jetbeans text-[10px] uppercase tracking-wider mb-2" data-theme-text="primary">
+    Target Identification <span class="text-slate-500">//</span> NPUB KEY
+  </label>
+  <div class="terminal-input rounded-lg">
+    <%= text_field_tag :npub, params[:npub],
+          placeholder: "npub1Characters...",
+          class: "w-full px-4 py-3 bg-transparent text-white placeholder-slate-600 focus:outline-none font-jetbeans text-sm md:text-base" %>
+  </div>
+  <p class="font-jetbeans text-[9px] text-slate-600 mt-1">
+    <span data-theme-text="secondary">></span> Paste your nostr public key (npub...)
+  </p>
+</div>
+<% focus_color = case theme_colors[:name].downcase
+     when 'matrix' then 'green-500'
+     when 'cyberpunk' then 'fuchsia-500'
+     when 'oceanic' then 'sky-500'
+     when 'inferno' then 'orange-500'
+     else 'amber-500'
+     end %>
+<!-- Theme Selector - Visual Cards -->
+<div class="mb-6">
+  <label class="block font-jetbeans text-[10px] uppercase tracking-wider mb-3" data-theme-text="primary">
+    Visual Interface <span class="text-slate-500">//</span> THEME SELECTION
+  </label>
+  <div class="grid grid-cols-5 gap-2">
+    <% theme_options = [
+         ["matrix", "#00ff00", "#00cc00", "MATRIX"],
+         ["cyberpunk", "#ff00ff", "#00ffff", "CYBER"],
+         ["oceanic", "#00bfff", "#1e90ff", "OCEAN"],
+         ["inferno", "#ff4500", "#ff6600", "INFERNO"],
+         ["royal", "#ffd700", "#ffaa00", "ROYAL"]
+       ] %>
+    <% theme_options.each do |theme_value, color_p, color_s, theme_label| %>
+      <%
+        is_active = (params[:theme] == theme_value) || (theme_value == "matrix" && !params[:theme])
+        active_class = is_active ? "active ring-2 ring-offset-2 ring-offset-slate-900" : ""
+      %>
+      <label class="theme-card relative cursor-pointer rounded-lg p-3 bg-slate-900/80 <%= active_class %>"
+             data-theme="<%= theme_value %>"
+             data-primary="<%= color_p %>"
+             data-secondary="<%= color_s %>"
+             onclick="selectTheme(this)">
+        <%= radio_button_tag :theme, theme_value, is_active, class: "sr-only peer" %>
+        <!-- Color preview circles -->
+        <div class="flex justify-center gap-1 mb-2">
+          <div class="w-4 h-4 rounded-full theme-preview-primary" style="background-color: <%= color_p %>; box-shadow: 0 0 8px <%= color_p %>;"></div>
+          <div class="w-4 h-4 rounded-full theme-preview-secondary" style="background-color: <%= color_s %>; box-shadow: 0 0 8px <%= color_s %>;"></div>
+        </div>
+        <!-- Theme name -->
+        <div class="text-[8px] md:text-[10px] font-jetbeans text-center uppercase tracking-wider peer-checked:text-white transition-colors theme-label"
+             style="color: <%= is_active ? color_p : '#64748b' %>">
+          <%= theme_label %>
+        </div>
+        <!-- Active indicator -->
+        <% if is_active %>
+          <div class="absolute -top-1 -right-1 w-3 h-3 rounded-full flex items-center justify-center theme-active-indicator" style="background-color: <%= color_p %>;">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-2 w-2 text-black" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+            </svg>
+          </div>
+        <% end %>
+      </label>
+    <% end %>
+  </div>
+</div>
+</div>
+</div>
+<!-- Theme Selector - Visual Cards -->
+<div class="mb-6">
+  <label class="block font-jetbeans text-[10px] uppercase tracking-wider mb-3" style="color: <%= primary %>">
+    Visual Interface <span class="text-slate-500">//</span> THEME SELECTION
+  </label>
+  <div class="grid grid-cols-5 gap-2">
+    <% theme_options = [
+         ["matrix", "#00ff00", "#00cc00", "MATRIX"],
+         ["cyberpunk", "#ff00ff", "#00ffff", "CYBER"],
+         ["oceanic", "#00bfff", "#1e90ff", "OCEAN"],
+         ["inferno", "#ff4500", "#ff6600", "INFERNO"],
+         ["royal", "#ffd700", "#ffaa00", "ROYAL"]
+       ] %>
+    <% theme_options.each do |theme_value, color_p, color_s, theme_label| %>
+      <%
+        is_active = (params[:theme] == theme_value) || (theme_value == "matrix" && !params[:theme])
+        active_class = is_active ? "active ring-2 ring-offset-2 ring-offset-slate-900" : ""
+      %>
+      <label class="theme-card relative cursor-pointer rounded-lg p-3 bg-slate-900/80 <%= active_class %>"
+             style="--theme-color: <%= color_p %>"
+             data-theme="<%= theme_value %>"
+             onclick="selectTheme(this)">
+        <%= radio_button_tag :theme, theme_value, is_active, class: "sr-only peer" %>
+        <!-- Color preview circles -->
+        <div class="flex justify-center gap-1 mb-2">
+          <div class="w-4 h-4 rounded-full" style="background-color: <%= color_p %>; box-shadow: 0 0 8px <%= color_p %>;"></div>
+          <div class="w-4 h-4 rounded-full" style="background-color: <%= color_s %>; box-shadow: 0 0 8px <%= color_s %>;"></div>
+        </div>
+        <!-- Theme name -->
+        <div class="text-[8px] md:text-[10px] font-jetbeans text-center uppercase tracking-wider peer-checked:text-white transition-colors"
+             style="color: <%= is_active ? color_p : '#64748b' %>">
+          <%= theme_label %>
+        </div>
+        <!-- Active indicator -->
+        <% if is_active %>
+          <div class="absolute -top-1 -right-1 w-3 h-3 rounded-full flex items-center justify-center" style="background-color: <%= color_p %>;">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-2 w-2 text-black" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+            </svg>
+          </div>
+        <% end %>
+      </label>
+    <% end %>
+  </div>
+</div>
+<!-- Submit Button - Cyber Style -->
+<%= submit_tag "► INITIATE SCAN",
+      class: "w-full cyber-button font-orbitron font-bold py-4 px-6 rounded-lg shadow-lg transition-all transform hover:scale-[1.02] cursor-pointer tracking-[0.2em] text-sm md:text-base theme-submit-button",
+      style: "background: linear-gradient(135deg, var(--theme-primary, #00ff00) 0%, var(--theme-secondary, #00cc00) 100%); color: #000; border: none;" %>
+<!-- Helper text -->
+<div class="mt-4 text-center">
+  <p class="font-jetbeans text-[9px] text-slate-600">
+    <span class="cursor-blink theme-helper-cursor" style="color: var(--theme-primary, #00ff00);">█</span>
+    Press ENTER or click to execute scan sequence
+  </p>
+</div>
+<!-- Theme selection script (inline, no framework) -->
+<script>
+  // Live theme switching - updates colors instantly without page reload
+  function selectTheme(element) {
+    const primaryColor = element.dataset.primary;
+    const secondaryColor = element.dataset.secondary;
+    const themeName = element.dataset.theme;
+
+    // Update CSS custom properties on root element
+    document.documentElement.style.setProperty('--theme-primary', primaryColor);
+    document.documentElement.style.setProperty('--theme-secondary', secondaryColor);
+
+    // Update visual state of all theme cards
+    document.querySelectorAll('.theme-card').forEach(card => {
+      card.classList.remove('active', 'ring-2', 'ring-offset-2', 'ring-offset-slate-900');
+      const label = card.querySelector('.theme-label');
+      const indicator = card.querySelector('.theme-active-indicator');
+      if (label) {
+        label.style.color = '#64748b';
+      }
+      if (indicator) {
+        indicator.style.display = 'none';
+      }
+    });
+
+    // Activate selected card
+    element.classList.add('active', 'ring-2', 'ring-offset-2', 'ring-offset-slate-900');
+    const label = element.querySelector('.theme-label');
+    const indicator = element.querySelector('.theme-active-indicator');
+    if (label) {
+      label.style.color = primaryColor;
+    }
+    if (indicator) {
+      indicator.style.display = 'flex';
+      indicator.style.backgroundColor = primaryColor;
+    }
+
+    // Update radio button
+    const radio = element.querySelector('input[type="radio"]');
+    radio.checked = true;
+
+    // Visual feedback with animation
+    element.style.transform = 'translateY(-4px) scale(1.02)';
+    setTimeout(() => {
+      element.style.transform = '';
+    }, 200);
+
+    // Update all themed elements on the page
+    updateAllThemeColors(primaryColor, secondaryColor);
+  }
+
+  function updateAllThemeColors(primary, secondary) {
+    // Update data-theme-text elements
+    document.querySelectorAll('[data-theme-text="primary"]').forEach(el => {
+      el.style.color = primary;
+    });
+    document.querySelectorAll('[data-theme-text="secondary"]').forEach(el => {
+      el.style.color = secondary;
+    });
+
+    // Update preview circles
+    document.querySelectorAll('.theme-preview-primary').forEach(el => {
+      el.style.backgroundColor = primary;
+      el.style.boxShadow = `0 0 8px ${primary}`;
+    });
+    document.querySelectorAll('.theme-preview-secondary').forEach(el => {
+      el.style.backgroundColor = secondary;
+      el.style.boxShadow = `0 0 8px ${secondary}`;
+    });
+
+    // Update terminal inputs
+    document.querySelectorAll('.terminal-input').forEach(el => {
+      el.style.borderColor = primary;
+    });
+    document.querySelectorAll('.terminal-input::before').forEach(el => {
+      el.style.color = primary;
+    });
+
+    // Update cursor blink
+    document.querySelectorAll('.theme-helper-cursor').forEach(el => {
+      el.style.color = primary;
+    });
+  }
+
+  // Initialize with current theme on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    const activeCard = document.querySelector('.theme-card.active');
+    if (activeCard) {
+      const primaryColor = activeCard.dataset.primary;
+      const secondaryColor = activeCard.dataset.secondary;
+      document.documentElement.style.setProperty('--theme-primary', primaryColor);
+      document.documentElement.style.setProperty('--theme-secondary', secondaryColor);
+      updateAllThemeColors(primaryColor, secondaryColor);
+    }
+  });
+
+  // Enter key on npub field triggers submit
+  document.querySelector('input[name="npub"]')?.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+      this.form.submit();
+    }
+  });
+</script>

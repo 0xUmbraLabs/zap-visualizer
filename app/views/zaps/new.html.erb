@@ -1,17 +1,426 @@
-<div class="max-w-md mx-auto mt-12">
-  <h1 class="text-2xl font-bold mb-6">Zap Visualizer</h1>
-  <%= form_with url: zaps_path, method: :post do %>
-    <div class="mb-4">
-      <%= label_tag :npub, "Enter npub:", class: "block mb-2" %>
-      <%= text_field_tag :npub, params[:npub], 
-            placeholder: "npub1...", 
-            class: "w-full px-3 py-2 border rounded" %>
-    </div>
-    <%= submit_tag "Fetch Zaps", class: "bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 cursor-pointer" %>
-  <% end %>
-  <% if flash[:alert] %>
-    <div class="mt-4 p-3 bg-red-100 text-red-700 rounded">
-      <%= flash[:alert] %>
-    </div>
+<% theme = params[:theme] || "matrix" %>
+<% theme_colors = ZapsController::THEME_COLORS[theme] || ZapsController::THEME_COLORS["matrix"] %>
+<% primary = theme_colors[:primary] %>
+<% secondary = theme_colors[:secondary] %>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
+
+  .font-orbitron { font-family: 'Orbitron', monospace; }
+  .font-jetbrains { font-family: 'JetBrains Mono', monospace; }
+
+  /* Scanlines overlay */
+  .scanlines {
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0),
+      rgba(255, 255, 255, 0) 50%,
+      rgba(0, 0, 0, 0.15) 50%,
+      rgba(0, 0, 0, 0.15)
+    );
+    background-size: 100% 3px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 1000;
+    animation: scanline-scroll 0.5s linear infinite;
+  }
+
+  @keyframes scanline-scroll {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 3px; }
+  }
+
+  /* Grid pattern */
+  .grid-pattern {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Corner accents */
+  .corner-accent {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border: 2px solid <%= primary %>;
+    opacity: 0.6;
+  }
+  .corner-tl { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+  .corner-tr { top: -2px; right: -2px; border-left: none; border-bottom: none; }
+  .corner-bl { bottom: -2px; left: -2px; border-right: none; border-top: none; }
+  .corner-br { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+
+  /* Neon glow effects */
+  .neon-glow {
+    animation: neon-glow 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes neon-glow {
+    from {
+      box-shadow: 0 0 10px <%= primary %>, 0 0 20px <%= primary %>, 0 0 30px <%= primary %>;
+    }
+    to {
+      box-shadow: 0 0 20px <%= primary %>, 0 0 40px <%= primary %>, 0 0 60px <%= primary %>;
+    }
+  }
+
+  .text-glow {
+    text-shadow: 0 0 10px <%= primary %>, 0 0 20px <%= primary %>;
+  }
+
+  /* Glitch effect for title */
+  .glitch {
+    position: relative;
+  }
+
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .glitch::before {
+    animation: glitch-1 3s infinite linear alternate-reverse;
+    color: <%= primary %>;
+    z-index: -1;
+    opacity: 0.8;
+  }
+
+  .glitch::after {
+    animation: glitch-2 4s infinite linear alternate-reverse;
+    color: <%= secondary %>;
+    z-index: -2;
+    opacity: 0.8;
+  }
+
+  @keyframes glitch-1 {
+    0%, 100% { clip-path: inset(0 0 95% 0); transform: translate(-2px, 0); }
+    25% { clip-path: inset(25% 0 50% 0); transform: translate(2px, 0); }
+    50% { clip-path: inset(50% 0 25% 0); transform: translate(-2px, 0); }
+    75% { clip-path: inset(75% 0 5% 0); transform: translate(2px, 0); }
+  }
+
+  @keyframes glitch-2 {
+    0%, 100% { clip-path: inset(95% 0 0 0); transform: translate(2px, 0); }
+    25% { clip-path: inset(50% 0 20% 0); transform: translate(-2px, 0); }
+    50% { clip-path: inset(20% 0 50% 0); transform: translate(2px, 0); }
+    75% { clip-path: inset(5% 0 75% 0); transform: translate(-2px, 0); }
+  }
+
+  /* Floating particles */
+  .particles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 2;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: <%= primary %>;
+    opacity: 0.3;
+    animation: float-up 8s infinite linear;
+  }
+
+  @keyframes float-up {
+    0% {
+      transform: translateY(100vh) scale(1);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.5;
+    }
+    90% {
+      opacity: 0.5;
+    }
+    100% {
+      transform: translateY(-10vh) scale(0);
+      opacity: 0;
+    }
+  }
+
+  /* Terminal cursor blink */
+  .cursor-blink {
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* Data stream animation */
+  .data-stream {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .data-stream::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    animation: data-flow 3s infinite;
+  }
+
+  @keyframes data-flow {
+    0% { left: -100%; }
+    100% { left: 100%; }
+  }
+
+  /* Input field enhancements */
+  .terminal-input {
+    background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.5) 100%);
+    border: 1px solid <%= primary %>;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  .terminal-input:focus {
+    outline: none;
+    box-shadow: 0 0 20px <%= primary %>, inset 0 0 20px rgba(0,0,0,0.3);
+    border-color: <%= secondary %>;
+  }
+
+  .terminal-input::before {
+    content: '>';
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: <%= primary %>;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: bold;
+    z-index: 10;
+  }
+
+  .terminal-input input {
+    background: transparent;
+    border: none;
+    color: white;
+    padding-left: 30px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .terminal-input input:focus {
+    outline: none;
+  }
+
+  /* Button styles */
+  .cyber-button {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .cyber-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s ease;
+  }
+
+  .cyber-button:hover::before {
+    left: 100%;
+  }
+
+  .cyber-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 30px <%= primary %>;
+  }
+
+  /* Decorative elements */
+  .decor-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, <%= primary %>, transparent);
+    margin: 1rem 0;
+    opacity: 0.5;
+  }
+
+  /* Status indicator */
+  .status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: <%= primary %>;
+    animation: pulse-dot 2s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  /* Theme card hover effects */
+  .theme-card {
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .theme-card:hover {
+    transform: translateY(-4px);
+    border-color: <%= primary %>;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+
+  .theme-card.active {
+    border-color: <%= primary %>;
+    background: rgba(<%= primary === '#00ff00' ? '0,255,0' : primary === '#ff00ff' ? '255,0,255' : primary === '#00bfff' ? '0,191,255' : primary === '#ff4500' ? '255,69,0' : '255,215,0' %>, 0.1);
+  }
+
+  /* Mobile responsiveness */
+  @media (max-width: 768px) {
+    .scanlines {
+      background-size: 100% 2px;
+    }
+    .corner-accent {
+      width: 20px;
+      height: 20px;
+    }
+  }
+</style>
+<!-- Background effects -->
+<div class="scanlines"></div>
+<div class="grid-pattern"></div>
+<div class="particles">
+  <% 20.times do |i| %>
+    <div class="particle" style="left: <%= rand(0..100) %>%; animation-delay: <%= rand(0..8) %>s; animation-duration: <%= rand(6..12) %>s;"></div>
   <% end %>
 </div>
+<!-- Main content -->
+<div class="relative z-10 min-h-screen flex flex-col items-center justify-center p-4 md:p-8">
+  <!-- Header section -->
+  <div class="w-full max-w-2xl text-center mb-8">
+    <!-- Status indicator -->
+    <div class="status-indicator justify-center mb-4">
+      <span class="status-dot"></span>
+      <span class="font-jetbrains text-xs tracking-[0.3em] uppercase" style="color: <%= primary %>">
+        System Online
+      </span>
+    </div>
+    <!-- Main title with glitch effect -->
+    <h1 class="font-orbitron text-4xl md:text-6xl lg:text-7xl font-black text-white mb-3 tracking-wider glitch" data-text="ZAP VISUALIZER">
+      ZAP VISUALIZER
+    </h1>
+    <div class="decor-line"></div>
+    <!-- Subtitle -->
+    <p class="font-jetbrains text-xs md:text-sm tracking-[0.4em] uppercase" style="color: <%= secondary %>">
+      Nostr Identity Card Generator
+    </p>
+    <!-- Quick info badges -->
+    <div class="flex flex-wrap justify-center gap-3 mt-6">
+      <span class="font-jetbeans text-[10px] px-3 py-1 rounded-full border border-slate-700 bg-slate-900/80 text-slate-400">
+        ⚡ STATELESS
+      </span>
+      <span class="font-jetbeans text-[10px] px-3 py-1 rounded-full border border-slate-700 bg-slate-900/80 text-slate-400">
+        🔒 PRIVATE
+      </span>
+      <span class="font-jetbeans text-[10px] px-3 py-1 rounded-full border border-slate-700 bg-slate-900/80 text-slate-400">
+        ⚛️ DECENTRALIZED
+      </span>
+    </div>
+  </div>
+  <!-- Main terminal/form container -->
+  <div class="w-full max-w-xl relative" data-screenshot-exclude>
+    <!-- Corner decorations -->
+    <div class="corner-accent corner-tl"></div>
+    <div class="corner-accent corner-tr"></div>
+    <div class="corner-accent corner-bl"></div>
+    <div class="corner-accent corner-br"></div>
+    <!-- Terminal header -->
+    <div class="flex items-center justify-between px-4 py-3 border-b border-slate-700 bg-slate-900/80 backdrop-blur">
+      <div class="flex items-center gap-2">
+        <span class="font-jetbrains text-xs" style="color: <%= primary %>">●</span>
+        <span class="font-jetbrains text-xs text-slate-400">TERMINAL v2.0</span>
+      </div>
+      <div class="font-jetbeans text-[10px] text-slate-500">
+        <%= Time.now.strftime("%H:%M:%S") %>
+      </div>
+    </div>
+    <!-- Form section -->
+    <div class="bg-slate-950/90 backdrop-blur border-x border-slate-700 p-6 md:p-8">
+      <!-- Hero copy -->
+      <div class="text-center mb-6">
+        <p class="font-jetbeans text-xs md:text-sm text-slate-400 leading-relaxed">
+          <span class="text-white font-bold">ENTER TARGET IDENTIFICATION</span><br>
+          Generate a cyberpunk identity card from your Nostr public key.<br>
+          <span style="color: <%= primary %>">Download & share your zap stats.</span>
+        </p>
+      </div>
+      <%= form_with url: zaps_path, method: :post, local: true, class: "space-y-6" do %>
+        <%= render "form_fields_enhanced" %>
+      <% end %>
+      <!-- Error messages -->
+      <% if flash[:alert] %>
+        <div class="mt-4 p-4 border border-red-500/50 rounded bg-red-500/10">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-red-500">⚠</span>
+            <span class="font-jetbeans text-xs font-bold text-red-400">SYSTEM ERROR</span>
+          </div>
+          <p class="font-jetbeans text-xs text-red-300"><%= flash[:alert] %></p>
+        </div>
+      <% end %>
+    </div>
+    <!-- Terminal footer -->
+    <div class="border-t border-slate-700 bg-slate-900/80 px-4 py-2 flex items-center justify-between">
+      <span class="font-jetbeans text-[10px] text-slate-500">SECURE CONNECTION</span>
+      <span class="font-jetbeans text-[10px]" style="color: <%= primary %>">ENCRYPTED</span>
+    </div>
+  </div>
+  <!-- Footer info -->
+  <div class="mt-12 text-center">
+    <p class="font-jetbeans text-[10px] text-slate-600 tracking-[0.3em] uppercase">
+      Powered by Nostr Protocol
+    </p>
+    <p class="font-jetbeans text-[9px] text-slate-700 mt-2">
+      Zero Knowledge • Open Source • Free Forever
+    </p>
+  </div>
+</div>
+<!-- Auto-update time in footer -->
+<script>
+  // Simple inline script for clock - no framework
+  document.addEventListener('DOMContentLoaded', function() {
+    setInterval(function() {
+      const timeElements = document.querySelectorAll('.live-clock');
+      timeElements.forEach(function(el) {
+        el.textContent = new Date().toLocaleTimeString('en-US', { hour12: false });
+      });
+    }, 1000);
+  });
+</script>
