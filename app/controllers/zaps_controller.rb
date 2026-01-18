@@ -12,13 +12,14 @@ class ZapsController < ApplicationController
   def new
     @npub = params[:npub]
     @theme = params[:theme] || "matrix"
+    @theme_colors = THEME_COLORS[@theme] || THEME_COLORS["matrix"]
   end
 
   def show
     @npub = params[:npub]
     @theme = params[:theme] || "matrix"
 
-    theme_colors = THEME_COLORS[@theme] || THEME_COLORS["matrix"]
+    @theme_colors = THEME_COLORS[@theme] || THEME_COLORS["matrix"]
 
     result = NostrService::ZapFetcher.new(@npub).fetch
 
@@ -37,7 +38,7 @@ class ZapsController < ApplicationController
       @stats_data = { total_sats: @total_sats, recent_zaps: @recent_zaps }
       @profile = result[:profile] || {}
 
-      @qr_url = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=#{CGI.escape("https://primal.net/p/#{@npub}")}&color=#{theme_colors[:primary].gsub('#', '')}&bgcolor=transparent&format=svg"
+      @qr_url = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=#{CGI.escape("https://primal.net/p/#{@npub}")}&color=#{@theme_colors[:primary].gsub('#', '')}&bgcolor=transparent&format=svg"
     end
   end
 

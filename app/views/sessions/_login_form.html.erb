@@ -41,30 +41,12 @@
             required: true,
             minlength: 8,
             aria: {
-              describedby: "password-hint password-error password-strength",
+              describedby: "password-hint password-error",
               haspopup: "listbox",
-              controls: "password-requirements"
+              controls: "password-input"
             },
-            class: "w-full px-4 py-3 pr-12 bg-slate-900 border border-slate-600 rounded-lg text-white font-mono placeholder-slate-500 focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all duration-200 text-sm md:text-base group-hover:border-slate-500" %>
-          <!-- Password Visibility Toggle -->
-          <button type="button"
-              id="toggle-password"
-              aria-label="Show password"
-              aria-pressed="false"
-              aria-controls="password-input"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-green-400 focus:outline-none focus:ring-2 focus:ring-green-500/50 rounded p-1 transition-colors"
-              onclick="togglePasswordVisibility()">
-            <svg id="eye-open" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-            </svg>
-            <svg id="eye-closed" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-            </svg>
-          </button>
-        </div>
-        <!-- Password Hint & Error -->
-        <div class="flex items-start justify-between gap-4 mt-1">
+            class: "w-full px-4 py-3 bg-slate-900 border border-slate-600 rounded-lg text-white font-mono placeholder-slate-500 focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all duration-200 text-sm md:text-base group-hover:border-slate-500" %>
+          <!-- Password visibility hint -->
           <p id="password-hint" class="text-[10px] text-slate-500 font-mono flex-1">
             Minimum 8 characters
           </p>
@@ -114,49 +96,8 @@
           aria: { label: "Create a new account" } %>
       </p>
     </div>
-    <!-- Accessibility: Screen Reader Only Announcements -->
     <div aria-live="polite" aria-atomic="true" class="sr-only" id="a11y-announcements">
       <% if flash[:alert] %>
         <p role="status">There was an error with your login. Please check the highlighted fields.</p>
       <% end %>
     </div>
-    <script>
-      function togglePasswordVisibility() {
-        const passwordInput = document.getElementById('password-input');
-        const toggleButton = document.getElementById('toggle-password');
-        const eyeOpen = document.getElementById('eye-open');
-        const eyeClosed = document.getElementById('eye-closed');
-        const isPassword = passwordInput.type === 'password';
-
-        // Toggle input type
-        passwordInput.type = isPassword ? 'text' : 'password';
-
-        // Toggle icons
-        eyeOpen.classList.toggle('hidden');
-        eyeClosed.classList.toggle('hidden');
-
-        // Update aria attributes
-        toggleButton.setAttribute('aria-pressed', isPassword ? 'true' : 'false');
-        toggleButton.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
-
-        // Announce to screen readers
-        const announcement = document.getElementById('a11y-announcements');
-        const newAnnouncement = document.createElement('p');
-        newAnnouncement.setAttribute('role', 'status');
-        newAnnouncement.textContent = isPassword ? 'Password shown' : 'Password hidden';
-        announcement.appendChild(newAnnouncement);
-
-        // Remove announcement after it's been read
-        setTimeout(() => {
-          newAnnouncement.remove();
-        }, 3000);
-      }
-
-      // Keyboard accessibility: allow toggling with Alt + P
-      document.addEventListener('keydown', function(e) {
-        if (e.altKey && e.key === 'p' && document.activeElement.id === 'password-input') {
-          e.preventDefault();
-          togglePasswordVisibility();
-        }
-      });
-    </script>

@@ -412,15 +412,4 @@
     </p>
   </div>
 </div>
-<!-- Auto-update time in footer -->
-<script>
-  // Simple inline script for clock - no framework
-  document.addEventListener('DOMContentLoaded', function() {
-    setInterval(function() {
-      const timeElements = document.querySelectorAll('.live-clock');
-      timeElements.forEach(function(el) {
-        el.textContent = new Date().toLocaleTimeString('en-US', { hour12: false });
-      });
-    }, 1000);
-  });
-</script>
+

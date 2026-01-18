@@ -1,381 +1,254 @@
+<% # === THEME & DATA SETUP === %>
 <% theme_colors = ZapsController::THEME_COLORS[@theme] || ZapsController::THEME_COLORS["matrix"] %>
-<% btn_primary = theme_colors[:primary] %>
-<% btn_secondary = theme_colors[:secondary] %>
-<% hover_color = case theme_colors[:name].downcase
-     when 'matrix' then 'green-500'
-     when 'cyberpunk' then 'fuchsia-500'
-     when 'oceanic' then 'sky-500'
-     when 'inferno' then 'orange-500'
-     else 'amber-500'
-     end %>
+<% primary = theme_colors[:primary] %>
+<% secondary = theme_colors[:secondary] %>
 <% profile = @profile || {} %>
-<% display_name = profile[:name] || "Anonymous" %>
-<% bio = profile[:about] || Quotes.random %>
-<% avatar_url = profile[:picture] || "https://robohash.org/#{@npub}?set=set4" %>
+<% display_name = profile[:name].presence || "Anonymous" %>
+<% bio = profile[:about].presence || Quotes.random %>
+<% avatar_url = profile[:picture].presence || "https://robohash.org/#{@npub}?set=set4" %>
+<% primal_url = "https://primal.net/p/#{@npub}" %>
+
+<% # === CALCULATED STATS === %>
+<% zap_count = @recent_zaps.count %>
+<% avg_zap = zap_count > 0 ? (@total_sats / zap_count) : 0 %>
+<% max_zap = @recent_zaps.map { |z| z[:amount_sats] }.max || 0 %>
+<% first_zap_date = @recent_zaps.last&.dig(:created_at) %>
+<% days_ago = first_zap_date ? ((Time.now - first_zap_date) / 1.day).round : 0 %>
+
 <%= turbo_stream_from "zap_#{@npub}" %>
-<!-- Enhanced additional styles for show page -->
+
 <style>
-  /* Enhanced scanlines with better performance */
-  .scanlines {
-    background: linear-gradient(
-      to bottom,
-      rgba(255, 255, 255, 0),
-      rgba(255, 255, 255, 0) 50%,
-      rgba(0, 0, 0, 0.15) 50%,
-      rgba(0, 0, 0, 0.15)
-    );
-    background-size: 100% 3px;
+  /* === NEON OPERATOR CARD STYLES === */
+  
+  /* Hexagon Clip Path */
+  .hex-avatar {
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    background: <%= primary %>;
+    padding: 2px; /* Border width simulation */
+  }
+  
+  .hex-inner {
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    background: #000;
+  }
+
+  /* Scanline Animation */
+  .scanline-sweep {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
-    bottom: 0;
+    height: 10px;
+    background: linear-gradient(to bottom, transparent, <%= primary %>80, transparent);
+    opacity: 0.5;
+    animation: scan-sweep 4s linear infinite;
     pointer-events: none;
-    z-index: 10;
-    animation: scanline-scroll 0.5s linear infinite;
+    z-index: 2;
   }
 
-  @keyframes scanline-scroll {
-    0% { background-position: 0 0; }
-    100% { background-position: 0 3px; }
+  @keyframes scan-sweep {
+    0% { top: -10%; }
+    100% { top: 110%; }
   }
 
-  /* Enhanced neon pulse */
-  .neon-pulse {
-    animation: neon-pulse 2s ease-in-out infinite;
-  }
-
-  @keyframes neon-pulse {
-    0%, 100% {
-      box-shadow: 0 0 10px <%= btn_primary %>, 0 0 20px <%= btn_primary %>, 0 0 30px <%= btn_primary %>;
-    }
-    50% {
-      box-shadow: 0 0 15px <%= btn_secondary %>, 0 0 30px <%= btn_secondary %>, 0 0 45px <%= btn_secondary %>;
-    }
-  }
-
-  /* Grid pattern */
-  .grid-pattern {
-    background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+  /* Grid Background */
+  .tech-grid {
+    background-image: 
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
       linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
     background-size: 20px 20px;
   }
 
-  /* Enhanced glitch effect */
-  .glitch {
-    position: relative;
-  }
-
-  .glitch::before, .glitch::after {
-    content: attr(data-text);
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .glitch::before {
-    animation: glitch-1 2s infinite linear alternate-reverse;
-    color: <%= btn_primary %>;
-    z-index: -1;
-  }
-
-  .glitch::after {
-    animation: glitch-2 3s infinite linear alternate-reverse;
-    color: <%= btn_secondary %>;
-    z-index: -2;
-  }
-
-  @keyframes glitch-1 {
-    0%, 100% { clip-path: inset(0 0 95% 0); transform: translate(-2px, 0); }
-    25% { clip-path: inset(20% 0 60% 0); transform: translate(2px, 0); }
-    50% { clip-path: inset(40% 0 40% 0); transform: translate(-2px, 0); }
-    75% { clip-path: inset(60% 0 20% 0); transform: translate(2px, 0); }
-  }
-
-  @keyframes glitch-2 {
-    0%, 100% { clip-path: inset(95% 0 0 0); transform: translate(2px, 0); }
-    25% { clip-path: inset(60% 0 20% 0); transform: translate(-2px, 0); }
-    50% { clip-path: inset(40% 0 40% 0); transform: translate(2px, 0); }
-    75% { clip-path: inset(20% 0 60% 0); transform: translate(-2px, 0); }
-  }
-
-  /* Avatar glow effect */
-  .avatar-glow {
-    animation: avatar-glow 3s ease-in-out infinite alternate;
-  }
-
-  @keyframes avatar-glow {
-    from {
-      box-shadow: 0 0 20px <%= btn_primary %>, 0 0 30px <%= btn_primary %>;
-    }
-    to {
-      box-shadow: 0 0 30px <%= btn_secondary %>, 0 0 50px <%= btn_secondary %>;
-    }
-  }
-
-  /* Stats card entrance animation */
-  .stats-entrance {
-    animation: stats-slide-up 0.6s ease-out forwards;
-    opacity: 0;
-    transform: translateY(20px);
-  }
-
-  @keyframes stats-slide-up {
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  /* Button hover enhancements */
-  .cyber-button {
-    transition: all 0.3s ease;
+  /* Card Container */
+  .operator-card {
+    background: rgba(10, 10, 10, 0.9);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 
+      0 0 0 1px <%= primary %>40,
+      0 20px 50px -10px rgba(0, 0, 0, 0.8);
     position: relative;
     overflow: hidden;
   }
 
-  .cyber-button::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-    transition: left 0.5s ease;
-  }
-
-  .cyber-button:hover::before {
-    left: 100%;
-  }
-
-  .cyber-button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 0 30px <%= btn_primary %>;
-  }
-
-  /* Status bar animation */
-  .status-bar {
-    animation: status-pulse 2s ease-in-out infinite;
-  }
-
-  @keyframes status-pulse {
-    0%, 100% { opacity: 0.6; }
-    50% { opacity: 1; }
-  }
-
-  /* QR code glow */
-  .qr-glow {
+  /* Stats Box */
+  .stat-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
     transition: all 0.3s ease;
   }
-
-  .qr-glow:hover {
-    box-shadow: 0 0 30px <%= btn_primary %>;
-    transform: scale(1.02);
+  
+  .stat-box:hover {
+    border-color: <%= primary %>40;
+    background: rgba(255, 255, 255, 0.05);
   }
 
-  /* Recent zaps item animation */
-  .zap-item {
-    transition: all 0.3s ease;
-    cursor: default;
+  /* Hero Number Glow */
+  .hero-glow {
+    text-shadow: 0 0 30px <%= primary %>60;
   }
 
-  .zap-item:hover {
-    transform: translateX(4px);
-    border-color: <%= btn_primary %>;
+  /* Barcode Font Simulation */
+  .font-barcode {
+    font-family: 'Libre Barcode 39 Text', 'JetBrains Mono', monospace;
+    letter-spacing: 2px;
   }
 </style>
-<!-- Main stats card (what gets captured in image) -->
-<div id="zap-stats-card" class="<%= theme_colors[:bg] %> <%= theme_colors[:text] %> font-jetbrains w-full p-6 md:p-10 flex flex-col relative overflow-hidden border-2 stats-entrance" style="border-color: <%= btn_primary %>">
-  <div class="scanlines"></div>
-  <!-- Decorative corner elements -->
-  <div class="absolute top-0 left-0 w-16 h-16 border-l-2 border-t-2" style="border-color: <%= btn_primary %>; opacity: 0.5;"></div>
-  <div class="absolute top-0 right-0 w-16 h-16 border-r-2 border-t-2" style="border-color: <%= btn_primary %>; opacity: 0.5;"></div>
-  <div class="absolute bottom-0 left-0 w-16 h-16 border-l-2 border-b-2" style="border-color: <%= btn_primary %>; opacity: 0.5;"></div>
-  <div class="absolute bottom-0 right-0 w-16 h-16 border-r-2 border-b-2" style="border-color: <%= btn_primary %>; opacity: 0.5;"></div>
-  <!-- Header info at top -->
-  <div class="text-[10px] md:text-xs opacity-60 mb-6 font-jetbeans flex justify-between items-center relative z-20">
-    <span class="status-bar">GENERATED: <%= Time.now.strftime("%Y-%m-%d %H:%M:%S") %></span>
-  </div>
-  <!-- Main content -->
-  <div class="flex-1 flex flex-col items-center w-full max-w-xl md:max-w-3xl mx-auto relative z-20">
-    <!-- Identity Card Section - Enhanced and more prominent -->
-    <div class="w-full mb-10 flex flex-col md:flex-row items-center gap-8 md:gap-10 bg-slate-900/60 border border-slate-700/50 rounded-3xl p-8 md:p-12 backdrop-blur-sm">
-      <!-- Avatar - Larger and commanding -->
-      <div class="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 avatar-glow flex-shrink-0 overflow-hidden shadow-2xl relative" style="border-color: <%= btn_primary %>">
-        <img src="<%= avatar_url %>" alt="Avatar" class="w-full h-full object-cover" />
-        <!-- Decorative ring element -->
-        <div class="absolute inset-0 rounded-full border-2 border-transparent" style="border-color: <%= btn_secondary %>; opacity: 0.5;"></div>
-      </div>
-      <!-- Name and npub -->
-      <div class="flex-1 text-center md:text-left">
-        <h2 class="text-3xl md:text-5xl font-bold text-white font-orbitron mb-3 glitch" data-text="<%= display_name %>"><%= display_name %></h2>
-        <p class="text-sm md:text-base opacity-70 font-jetbeans truncate mb-6"><%= @npub %></p>
-        <!-- Quick stats in identity card -->
-        <div class="flex justify-center md:justify-start gap-8">
-          <div class="text-center">
-            <div class="text-xs opacity-50 font-jetbeans mb-1">ZAPS</div>
-            <div class="text-xl md:text-2xl font-bold font-orbitron" style="color: <%= btn_primary %>"><%= @recent_zaps.count %></div>
-          </div>
-          <div class="text-center">
-            <div class="text-xs opacity-50 font-jetbeans mb-1">AVG</div>
-            <div class="text-xl md:text-2xl font-bold font-orbitron" style="color: <%= btn_secondary %>"><%= number_with_delimiter(@recent_zaps.any? ? @total_sats / @recent_zaps.count : 0) %></div>
-          </div>
-          <div class="text-center">
-            <div class="text-xs opacity-50 font-jetbeans mb-1">MAX</div>
-            <div class="text-xl md:text-2xl font-bold font-orbitron text-white"><%= number_with_delimiter(@recent_zaps.map { |z| z[:amount_sats] }.max || 0) %></div>
-          </div>
+
+<!-- ========== VFX BACKGROUND ========== -->
+<div class="fixed inset-0 bg-[#050505] -z-20"></div>
+<div class="fixed inset-0 tech-grid opacity-30 -z-10"></div>
+
+<!-- ========== MAIN WRAPPER ========== -->
+<div class="min-h-screen flex flex-col items-center justify-center p-4">
+
+  <!-- ========== THE NEON OPERATOR CARD (Screenshot Target) ========== -->
+  <div id="identity-card" class="operator-card w-full max-w-[400px] rounded-none md:rounded-xl aspect-[4/5] flex flex-col">
+    
+    <!-- Scanline Effect -->
+    <div class="scanline-sweep"></div>
+
+    <!-- === HEADER BAR === -->
+    <div class="h-8 flex justify-between items-center px-4 text-[10px] font-mono font-bold tracking-widest text-black" 
+         style="background: <%= primary %>;">
+      <span class="flex items-center gap-2">
+        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+        ID-VERIFIED
+      </span>
+      <span><%= Time.now.strftime("%H:%M:%S . %Z") %></span>
+    </div>
+
+    <!-- === IDENTITY CORE === -->
+    <div class="flex-1 flex flex-col items-center pt-8 px-6 pb-4 relative z-10">
+      
+      <!-- Hexagon Avatar -->
+      <div class="w-32 h-32 hex-avatar mb-4 relative group">
+        <div class="hex-inner w-full h-full flex items-center justify-center overflow-hidden">
+          <img src="<%= avatar_url %>" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity" />
         </div>
       </div>
-    </div>
-    <!-- Stats Card -->
-    <div class="w-full <%= theme_colors[:bg_light] %> border-2 rounded-xl p-8 md:p-12 mb-6 relative overflow-hidden" style="border-color: <%= btn_primary %>; box-shadow: 0 0 40px rgba(168, 85, 247, 0.3);">
-      <!-- Decorative header badge -->
-      <div class="absolute top-0 right-0 text-black text-xs md:text-sm font-bold px-3 md:px-4 py-1 md:py-2 font-orbitron" style="background-color: <%= btn_primary %>">
-        NOSTR_SECURE
+
+      <!-- Identity Text -->
+      <h1 class="text-3xl md:text-4xl font-black font-orbitron text-white tracking-wide mb-1 text-center leading-none">
+        <%= display_name.upcase %>
+      </h1>
+      <div class="flex items-center gap-2 opacity-50 mb-3">
+        <span class="text-[10px] font-mono bg-white/10 px-2 py-0.5 rounded"><%= @npub.truncate(12, omission: "...") %></span>
       </div>
-      <div class="text-center mb-6 md:mb-8">
-        <div class="text-sm md:text-lg opacity-70 font-jetbeans mb-3">TOTAL SATS</div>
-        <div class="text-5xl md:text-7xl font-black font-orbitron mb-2 glitch" style="color: <%= btn_secondary %>; text-shadow: 0 0 20px <%= btn_secondary %>;" data-text="<%= number_with_delimiter(@total_sats) %>">
+
+      <!-- Bio -->
+      <p class="text-xs text-center font-mono text-slate-400 max-w-[280px] leading-relaxed line-clamp-2">
+        "<%= truncate(bio, length: 90) %>"
+      </p>
+    </div>
+
+    <!-- === POWER LEVEL (Stats) === -->
+    <div class="px-6 pb-6 relative z-10">
+      <!-- Divider -->
+      <div class="h-px w-full bg-gradient-to-r from-transparent via-white/20 to-transparent mb-6"></div>
+
+      <!-- Hero Stat -->
+      <div class="text-center mb-6">
+        <div class="text-[9px] font-mono text-slate-500 tracking-[0.4em] uppercase mb-1">Lifetime Value</div>
+        <div class="text-5xl font-black font-orbitron text-white hero-glow tabular-nums tracking-tighter">
           <%= number_with_delimiter(@total_sats) %>
         </div>
-        <div class="text-2xl md:text-3xl opacity-50">⚡</div>
+        <div class="text-[10px] font-mono text-slate-500 uppercase tracking-widest mt-1">Satoshis Received</div>
       </div>
-      <div class="grid grid-cols-3 gap-3 md:gap-4 mb-6 md:mb-8">
-        <div class="text-center border border-slate-600 rounded-lg p-3 md:p-4 hover:border-<%= hover_color %> transition-colors">
-          <div class="text-[10px] md:text-xs opacity-60 mb-1 font-jetbeans">ZAPS</div>
-          <div class="text-lg md:text-2xl font-bold text-white font-orbitron"><%= @recent_zaps.count %></div>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-2 gap-3 mb-6">
+        <!-- Avg Zap -->
+        <div class="stat-box p-2 rounded flex flex-col items-center">
+          <span class="text-[9px] font-mono text-slate-500 uppercase">Avg Zap</span>
+          <span class="text-lg font-bold font-orbitron text-white"><%= number_with_delimiter(avg_zap) %></span>
         </div>
-        <div class="text-center border border-slate-600 rounded-lg p-3 md:p-4 hover:border-<%= hover_color %> transition-colors">
-          <div class="text-[10px] md:text-xs opacity-60 mb-1 font-jetbeans">AVG</div>
-          <div class="text-lg md:text-2xl font-bold text-white font-orbitron"><%= number_with_delimiter(@recent_zaps.any? ? @total_sats / @recent_zaps.count : 0) %></div>
+        <!-- Max Zap -->
+        <div class="stat-box p-2 rounded flex flex-col items-center">
+          <span class="text-[9px] font-mono text-slate-500 uppercase">Max Zap</span>
+          <span class="text-lg font-bold font-orbitron text-white"><%= number_with_delimiter(max_zap) %></span>
         </div>
-        <div class="text-center border border-slate-600 rounded-lg p-3 md:p-4 hover:border-<%= hover_color %> transition-colors">
-          <div class="text-[10px] md:text-xs opacity-60 mb-1 font-jetbeans">MAX</div>
-          <div class="text-lg md:text-2xl font-bold text-white font-orbitron"><%= number_with_delimiter(@recent_zaps.map { |z| z[:amount_sats] }.max || 0) %></div>
-        </div>
-      </div>
-      <!-- Visual separator -->
-      <div class="w-full flex items-center justify-center gap-4 my-2 opacity-30">
-        <div class="h-px flex-1" style="background: linear-gradient(90deg, transparent, <%= btn_primary %>);"></div>
-        <div class="text-xl" style="color: <%= btn_primary %>">◈</div>
-        <div class="h-px flex-1" style="background: linear-gradient(90deg, <%= btn_primary %>, transparent);"></div>
-      </div>
-      <!-- Bio/Quote Section (Terminal style) -->
-      <div class="w-full bg-black/50 border border-slate-600 rounded-lg p-4 md:p-6 font-jetbeans text-sm md:text-base">
-        <div class="flex items-center gap-2 mb-2">
-          <div class="w-2 h-2 rounded-full" style="background-color: <%= btn_secondary %>"></div>
-          <span class="text-xs md:text-sm opacity-70">STATUS TRANSMISSION</span>
-        </div>
-        <p class="text-white leading-relaxed">> <%= bio %></p>
       </div>
     </div>
-    <!-- Recent Zaps List -->
-    <div class="w-full">
-      <h3 class="text-lg md:text-xl mb-4 md:mb-6 font-orbitron text-white flex items-center gap-2">
-        <span class="w-1 h-6 md:h-8" style="background-color: <%= btn_secondary %>"></span>
-        RECENT TRANSMISSIONS
-      </h3>
-      <% if @recent_zaps.any? %>
-        <div class="space-y-2 md:space-y-3">
-          <% @recent_zaps.each do |zap| %>
-            <div class="<%= theme_colors[:bg_light] %>/30 border border-slate-700 p-3 md:p-4 rounded flex justify-between items-center gap-3 flex-wrap zap-item">
-              <div class="flex items-center gap-3 md:gap-4 min-w-0">
-                <div class="w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center flex-shrink-0" style="background-color: <%= btn_secondary %>">
-                  <span class="text-white text-xs md:text-sm">⚡</span>
-                </div>
-                <div class="min-w-0">
-                  <div class="text-[10px] md:text-xs opacity-60 font-jetbeans">SENDER</div>
-                  <div class="text-xs md:text-sm font-jetbeans truncate" style="color: <%= btn_primary %>"><%= zap[:sender] || "anonymous" %></div>
-                </div>
-              </div>
-              <div class="text-right flex-shrink-0">
-                <div class="text-base md:text-xl font-bold text-white font-orbitron">+<%= number_with_delimiter(zap[:amount_sats]) %></div>
-                <div class="text-[10px] md:text-xs opacity-60 font-jetbeans"><%= time_ago_in_words(Time.parse(zap[:created_at])) rescue "recently" %> ago</div>
-              </div>
-            </div>
-          <% end %>
+
+    <!-- === FOOTER === -->
+    <div class="mt-auto bg-black/40 border-t border-white/5 p-4 flex justify-between items-end">
+      <!-- Branding -->
+      <div class="flex flex-col">
+        <div class="text-[9px] font-mono text-slate-600 mb-1">SECURE CONNECTION ESTABLISHED</div>
+        <div class="text-xs font-mono font-bold tracking-[0.2em]" style="color: <%= primary %>;">
+          ZAPVISUALIZER.COM
         </div>
-      <% else %>
-        <div class="p-4 md:p-8 text-center border border-dashed border-slate-600 rounded opacity-60 text-sm font-jetbeans">
-          NO DATA STREAM DETECTED
+      </div>
+      
+      <!-- QR Code -->
+      <div class="bg-white p-1 rounded">
+        <div class="w-12 h-12">
+          <%= qr_code_svg(primal_url, size: 10, module_size: 2) %>
         </div>
+      </div>
+    </div>
+
+  </div>
+  <!-- END: Identity Card -->
+
+  <!-- ========== CONTROLS (Screenshot Excluded) ========== -->
+  <div class="w-full max-w-[400px] mt-8 flex flex-col gap-3" data-screenshot-exclude>
+    
+    <!-- Download Button -->
+    <div id="image_generation_<%= @npub %>">
+      <%= form_with url: capture_zap_path(@npub), method: :post, data: { turbo_stream: true } do %>
+        <%= hidden_field_tag :total_sats, @total_sats %>
+        <%= hidden_field_tag :recent_zaps, @recent_zaps.to_json %>
+        <%= hidden_field_tag :theme, @theme %>
+        <button type="submit" 
+                class="w-full py-4 bg-white/5 border border-white/10 hover:border-white/30 hover:bg-white/10 transition-all rounded text-sm font-orbitron font-bold tracking-widest uppercase text-white flex items-center justify-center gap-2 group">
+          <svg class="w-4 h-4 text-slate-400 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Download Card
+        </button>
       <% end %>
     </div>
-  </div>
-  <!-- Bottom section inside card -->
-  <div class="w-full max-w-xl md:max-w-3xl mx-auto mt-8 pt-6 border-t border-slate-700 flex flex-wrap items-center justify-between gap-4 relative z-20">
-    <!-- Branding (left) -->
-    <div class="flex items-center gap-3 md:gap-4">
-      <div class="text-2xl md:text-4xl" style="color: <%= btn_primary %>">⚡</div>
-      <div>
-        <div class="text-sm md:text-lg font-bold text-white font-orbitron">ZAP VISUALIZER</div>
-        <div class="text-[10px] md:text-xs opacity-60 font-jetbeans">CYBERPUNK IDENTITY CARD</div>
-      </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <!-- Copy Link -->
+      <button onclick="copyLiveLink()" id="copy-link-btn"
+              class="py-3 bg-white/5 border border-white/10 hover:border-white/30 transition-all rounded text-xs font-mono uppercase text-slate-300">
+        Copy Link
+      </button>
+      
+      <!-- New Scan -->
+      <%= link_to "New Scan", root_path, 
+            class: "flex items-center justify-center py-3 bg-white/5 border border-white/10 hover:border-white/30 transition-all rounded text-xs font-mono uppercase text-slate-300" %>
     </div>
-    <!-- QR Code (Trojan Horse - links to Primal) -->
-    <div class="bg-white p-2 md:p-3 shadow-lg rounded-xl neon-pulse qr-glow">
-      <img src="<%= @qr_url %>" alt="QR Code" class="w-16 h-16 md:w-24 md:h-24 rounded-lg" />
-    </div>
-  </div>
-  <!-- Footer branding -->
-  <div class="w-full text-center mt-6 relative z-20">
-    <p class="text-[10px] md:text-xs opacity-40 font-jetbeans tracking-wider">GENERATED BY ZAPVISUALIZER.COM</p>
-  </div>
-</div>
-<!-- Background grid pattern (inside card for aesthetics) -->
-<div class="grid-pattern absolute inset-0 pointer-events-none opacity-30"></div>
-<!-- Enhanced action buttons section -->
-<div class="w-full bg-slate-900 p-4 md:p-8 text-center relative z-30" data-screenshot-exclude>
-  <div class="max-w-2xl mx-auto">
-    <!-- Section header -->
-    <div class="mb-6">
-      <h3 class="font-orbitron text-lg md:text-xl text-white mb-2">ACTION TERMINAL</h3>
-      <div class="h-1 w-24 mx-auto rounded-full" style="background: linear-gradient(90deg, <%= btn_primary %>, <%= btn_secondary %>);"></div>
-    </div>
-    <!-- Buttons -->
-    <div class="flex flex-col md:flex-row gap-4 md:gap-6 justify-center items-center">
-      <%= form_with url: capture_zap_path(@npub), method: :post, data: { turbo_stream: true } do |form| %>
-        <%= form.hidden_field :total_sats, value: @total_sats %>
-        <%= form.hidden_field :recent_zaps, value: @recent_zaps.to_json %>
-        <%= form.hidden_field :theme, value: @theme %>
-        <%= form.button type: :submit,
-              class: "cyber-button font-orbitron font-bold py-4 md:py-5 px-8 md:px-12 rounded-lg shadow-lg transition-all transform hover:scale-105 text-xs md:text-base cursor-pointer whitespace-nowrap border-2 neon-pulse",
-              style: "background-color: transparent; color: #{btn_primary}; border-color: #{btn_primary};" do %>
-          <div class="flex items-center gap-2 md:gap-3">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            <span>DOWNLOAD IMAGE</span>
-          </div>
+
+    <!-- Theme Dots -->
+    <div class="flex justify-center gap-3 mt-4">
+      <% ZapsController::THEME_COLORS.each do |key, colors| %>
+        <%= link_to zap_path(@npub, theme: key), 
+              class: "w-3 h-3 rounded-full transition-transform hover:scale-150 #{key == @theme ? 'ring-2 ring-white ring-offset-2 ring-offset-black scale-125' : 'opacity-50'}",
+              style: "background: #{colors[:primary]}",
+              title: colors[:name] do %>
         <% end %>
       <% end %>
-      <%= link_to root_path(theme: @theme),
-            class: "cyber-button font-orbitron font-bold py-4 md:py-5 px-8 md:px-12 rounded-lg shadow-lg transition-all transform hover:scale-105 text-xs md:text-base text-center whitespace-nowrap border-2 neon-pulse",
-            style: "background-color: #{btn_secondary}; color: white; border-color: #{btn_secondary};" do %>
-        <div class="flex items-center gap-2 md:gap-3">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <span>NEW SCAN</span>
-        </div>
-      <% end %>
     </div>
-    <!-- Quick theme switcher -->
-    <div class="mt-8 pt-6 border-t border-slate-800">
-      <p class="font-jetbeans text-[10px] text-slate-500 mb-4">QUICK THEME SWITCH</p>
-      <div class="flex justify-center gap-2 flex-wrap">
-        <% ZapsController::THEME_COLORS.each do |theme_name, colors| %>
-          <% is_active = theme_name == @theme %>
-          <%= link_to zap_path(@npub, theme: theme_name),
-                class: "w-8 h-8 rounded-full border-2 transition-all hover:scale-110 #{"ring-2 ring-offset-2 ring-offset-slate-900" if is_active}",
-                style: "background-color: #{colors[:primary]}; border-color: #{is_active ? colors[:secondary] : 'transparent'};",
-                title: theme_name.upcase do %>
-          <% end %>
-        <% end %>
-      </div>
-    </div>
+
   </div>
+
 </div>
+
+<script>
+  function copyLiveLink() {
+    const btn = document.getElementById('copy-link-btn');
+    navigator.clipboard.writeText(window.location.href);
+    const originalText = btn.innerText;
+    btn.innerText = "COPIED!";
+    btn.style.color = "<%= primary %>";
+    btn.style.borderColor = "<%= primary %>";
+    setTimeout(() => {
+      btn.innerText = originalText;
+      btn.style.color = "";
+      btn.style.borderColor = "";
+    }, 2000);
+  }
+</script>
