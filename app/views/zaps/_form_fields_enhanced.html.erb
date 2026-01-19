@@ -29,18 +29,13 @@
     <% ZapsController::THEME_COLORS.each do |key, data| %>
       <% is_active = key == @theme %>
       <label class="cursor-pointer group relative flex flex-col items-center">
-        <%= radio_button_tag :theme, key, is_active, class: "peer sr-only", data: { action: "turbo:reload" } %>
-        
+        <%= radio_button_tag :theme, key, is_active, class: "peer sr-only theme-radio" %>
         <!-- THE BUTTON CIRCLE -->
-        <!-- Notice: background-color is INLINE. border-color changes based on is_active -->
-        <div class="w-12 h-12 rounded-full border-2 transition-all duration-300 flex items-center justify-center shadow-lg group-hover:scale-110"
+        <div class="theme-btn-circle w-12 h-12 rounded-full border-2 transition-all duration-300 flex items-center justify-center shadow-lg group-hover:scale-110"
              style="background-color: <%= data[:primary] %>; border-color: <%= is_active ? '#ffffff' : 'transparent' %>; box-shadow: 0 0 15px <%= data[:primary] %>40;">
-           <!-- White Dot Indicator (Only shows if active) -->
-           <% if is_active %>
-             <div class="w-3 h-3 bg-white rounded-full shadow-md"></div>
-           <% end %>
+          <!-- White Dot Indicator -->
+          <div class="active-dot w-3 h-3 bg-white rounded-full shadow-md" style="display: <%= is_active ? 'block' : 'none' %>;"></div>
         </div>
-        
         <!-- LABEL TEXT -->
         <span class="mt-2 text-[10px] font-orbitron tracking-widest opacity-60 group-hover:opacity-100 transition-opacity" style="color: <%= is_active ? data[:primary] : '#64748b' %>">
           <%= data[:name].upcase %>
@@ -49,15 +44,13 @@
     <% end %>
   </div>
 </div>
+<%= render "theme_switcher" %>
 <% primary = @theme_colors[:primary] %>
 <% secondary = @theme_colors[:secondary] %>
 <!-- Submit Button - Fixed width to prevent horizontal overflow -->
 <%= submit_tag "► INITIATE SCAN",
        class: "cyber-button font-orbitron font-bold py-4 px-6 rounded-lg shadow-lg transition-all transform hover:scale-[1.02] cursor-pointer tracking-[0.2em] text-sm md:text-base theme-submit-button w-full max-w-[200px] mx-auto block",
        style: "background: linear-gradient(135deg, #{primary} 0%, #{secondary} 100%); color: #000; border: none;" %>
-
-
-
 <!-- Helper text -->
 <div class="mt-4 text-center">
   <p class="font-jetbeans text-[9px] text-slate-600">

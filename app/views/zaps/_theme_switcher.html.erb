@@ -1,0 +1,55 @@
+<% # Theme Switching Script %>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const themeRadios = document.querySelectorAll('input[name="theme"]');
+    const root = document.documentElement;
+
+    // Theme Data map for client-side updates
+    const themeData = {
+      <% ZapsController::THEME_COLORS.each do |key, data| %>
+        "<%= key %>": {
+          primary: "<%= data[:primary] %>",
+          secondary: "<%= data[:secondary] %>"
+        },
+      <% end %>
+    };
+
+    themeRadios.forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        const theme = e.target.value;
+        const colors = themeData[theme];
+
+        if (colors) {
+          // Update CSS Variables
+          root.style.setProperty('--primary', colors.primary);
+          root.style.setProperty('--secondary', colors.secondary);
+
+          // Update Active State Visuals (Borders)
+          document.querySelectorAll('.theme-btn-circle').forEach(el => {
+            el.style.borderColor = 'transparent';
+            el.querySelector('.active-dot').style.display = 'none';
+          });
+
+          const activeBtn = e.target.closest('label').querySelector('.theme-btn-circle');
+          if (activeBtn) {
+            activeBtn.style.borderColor = '#ffffff';
+            activeBtn.querySelector('.active-dot').style.display = 'block';
+          }
+
+          // Update Submit Button Gradient
+          const submitBtn = document.querySelector('.theme-submit-button');
+          if (submitBtn) {
+            submitBtn.style.background = `linear-gradient(135deg, ${colors.primary} 0%, ${colors.secondary} 100%)`;
+          }
+
+          // Update other elements dependent on primary color
+          document.querySelectorAll('[data-theme-text="primary"]').forEach(el => {
+             // For simple text colors, we can let CSS variables handle it if we refactor CSS.
+             // But for now, let's just update the specific inline styles if needed.
+             // Actually, the CSS variables approach is cleaner.
+          });
+        }
+      });
+    });
+  });
+</script>

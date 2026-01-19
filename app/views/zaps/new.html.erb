@@ -7,6 +7,10 @@
 
   .font-orbitron { font-family: 'Orbitron', monospace; }
   .font-jetbrains { font-family: 'JetBrains Mono', monospace; }
+  :root {
+    --primary: <%= primary %>;
+    --secondary: <%= secondary %>;
+  }
 
   /* Scanlines overlay */
   .scanlines {
@@ -53,7 +57,7 @@
     position: absolute;
     width: 30px;
     height: 30px;
-    border: 2px solid <%= primary %>;
+    border: 2px solid var(--primary);
     opacity: 0.6;
   }
   .corner-tl { top: -2px; left: -2px; border-right: none; border-bottom: none; }
@@ -68,15 +72,15 @@
 
   @keyframes neon-glow {
     from {
-      box-shadow: 0 0 10px <%= primary %>, 0 0 20px <%= primary %>, 0 0 30px <%= primary %>;
+      box-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary), 0 0 30px var(--primary);
     }
     to {
-      box-shadow: 0 0 20px <%= primary %>, 0 0 40px <%= primary %>, 0 0 60px <%= primary %>;
+      box-shadow: 0 0 20px var(--primary), 0 0 40px var(--primary), 0 0 60px var(--primary);
     }
   }
 
   .text-glow {
-    text-shadow: 0 0 10px <%= primary %>, 0 0 20px <%= primary %>;
+    text-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary);
   }
 
   /* Glitch effect for title */
@@ -95,14 +99,14 @@
 
   .glitch::before {
     animation: glitch-1 3s infinite linear alternate-reverse;
-    color: <%= primary %>;
+    color: var(--primary);
     z-index: -1;
     opacity: 0.8;
   }
 
   .glitch::after {
     animation: glitch-2 4s infinite linear alternate-reverse;
-    color: <%= secondary %>;
+    color: var(--secondary);
     z-index: -2;
     opacity: 0.8;
   }
@@ -137,7 +141,7 @@
     position: absolute;
     width: 2px;
     height: 2px;
-    background: <%= primary %>;
+    background: var(--primary);
     opacity: 0.3;
     animation: float-up 8s infinite linear;
   }
@@ -194,15 +198,15 @@
   /* Input field enhancements */
   .terminal-input {
     background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.5) 100%);
-    border: 1px solid <%= primary %>;
+    border: 1px solid var(--primary);
     position: relative;
     transition: all 0.3s ease;
   }
 
   .terminal-input:focus {
     outline: none;
-    box-shadow: 0 0 20px <%= primary %>, inset 0 0 20px rgba(0,0,0,0.3);
-    border-color: <%= secondary %>;
+    box-shadow: 0 0 20px var(--primary), inset 0 0 20px rgba(0,0,0,0.3);
+    border-color: var(--secondary);
   }
 
   .terminal-input::before {
@@ -211,7 +215,7 @@
     left: 12px;
     top: 50%;
     transform: translateY(-50%);
-    color: <%= primary %>;
+    color: var(--primary);
     font-family: 'JetBrains Mono', monospace;
     font-weight: bold;
     z-index: 10;
@@ -255,13 +259,13 @@
 
   .cyber-button:hover {
     transform: translateY(-2px);
-    box-shadow: 0 0 30px <%= primary %>;
+    box-shadow: 0 0 30px var(--primary);
   }
 
   /* Decorative elements */
   .decor-line {
     height: 1px;
-    background: linear-gradient(90deg, transparent, <%= primary %>, transparent);
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
     margin: 1rem 0;
     opacity: 0.5;
   }
@@ -277,7 +281,7 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: <%= primary %>;
+    background: var(--primary);
     animation: pulse-dot 2s infinite;
   }
 
@@ -294,13 +298,13 @@
 
   .theme-card:hover {
     transform: translateY(-4px);
-    border-color: <%= primary %>;
+    border-color: var(--primary);
     box-shadow: 0 10px 30px rgba(0,0,0,0.5);
   }
 
   .theme-card.active {
-    border-color: <%= primary %>;
-    background: rgba(<%= primary === '#00ff00' ? '0,255,0' : primary === '#ff00ff' ? '255,0,255' : primary === '#00bfff' ? '0,191,255' : primary === '#ff4500' ? '255,69,0' : '255,215,0' %>, 0.1);
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary), transparent 90%);
   }
 
   /* Mobile responsiveness */
@@ -329,7 +333,7 @@
     <!-- Status indicator -->
     <div class="status-indicator justify-center mb-4">
       <span class="status-dot"></span>
-      <span class="font-jetbrains text-xs tracking-[0.3em] uppercase" style="color: <%= primary %>">
+      <span class="font-jetbrains text-xs tracking-[0.3em] uppercase" style="color: var(--primary)">
         System Online
       </span>
     </div>
@@ -339,7 +343,7 @@
     </h1>
     <div class="decor-line"></div>
     <!-- Subtitle -->
-    <p class="font-jetbrains text-xs md:text-sm tracking-[0.4em] uppercase" style="color: <%= secondary %>">
+    <p class="font-jetbrains text-xs md:text-sm tracking-[0.4em] uppercase" style="color: var(--secondary)">
       Nostr Identity Card Generator
     </p>
     <!-- Quick info badges -->
@@ -365,7 +369,7 @@
     <!-- Terminal header -->
     <div class="flex items-center justify-between px-4 py-3 border-b border-slate-700 bg-slate-900/80 backdrop-blur">
       <div class="flex items-center gap-2">
-        <span class="font-jetbrains text-xs" style="color: <%= primary %>">●</span>
+        <span class="font-jetbrains text-xs" style="color: var(--primary)">●</span>
         <span class="font-jetbrains text-xs text-slate-400">TERMINAL v2.0</span>
       </div>
       <div class="font-jetbeans text-[10px] text-slate-500">
@@ -379,7 +383,7 @@
         <p class="font-jetbeans text-xs md:text-sm text-slate-400 leading-relaxed">
           <span class="text-white font-bold">ENTER TARGET IDENTIFICATION</span><br>
           Generate a cyberpunk identity card from your Nostr public key.<br>
-          <span style="color: <%= primary %>">Download & share your zap stats.</span>
+          <span style="color: var(--primary)">Download & share your zap stats.</span>
         </p>
       </div>
       <%= form_with url: zaps_path, method: :post, local: true, class: "space-y-6" do %>
@@ -399,7 +403,7 @@
     <!-- Terminal footer -->
     <div class="border-t border-slate-700 bg-slate-900/80 px-4 py-2 flex items-center justify-between">
       <span class="font-jetbeans text-[10px] text-slate-500">SECURE CONNECTION</span>
-      <span class="font-jetbeans text-[10px]" style="color: <%= primary %>">ENCRYPTED</span>
+      <span class="font-jetbeans text-[10px]" style="color: var(--primary)">ENCRYPTED</span>
     </div>
   </div>
   <!-- Footer info -->
@@ -412,4 +416,3 @@
     </p>
   </div>
 </div>
-
