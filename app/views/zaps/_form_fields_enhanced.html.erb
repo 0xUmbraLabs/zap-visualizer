@@ -25,19 +25,28 @@
   <label class="block font-jetbeans text-[10px] uppercase tracking-wider mb-3" data-theme-text="primary">
     Visual Interface <span class="text-slate-500">//</span> THEME SELECTION
   </label>
-  <div class="flex justify-center gap-4 flex-wrap">
+  <div class="flex justify-center gap-6 flex-wrap">
     <% ZapsController::THEME_COLORS.each do |key, data| %>
       <% is_active = key == @theme %>
       <label class="cursor-pointer group relative flex flex-col items-center">
         <%= radio_button_tag :theme, key, is_active, class: "peer sr-only theme-radio" %>
-        <!-- THE BUTTON CIRCLE -->
-        <div class="theme-btn-circle w-12 h-12 rounded-full border-2 transition-all duration-300 flex items-center justify-center shadow-lg group-hover:scale-110"
-             style="background-color: <%= data[:primary] %>; border-color: <%= is_active ? '#ffffff' : 'transparent' %>; box-shadow: 0 0 15px <%= data[:primary] %>40;">
-          <!-- White Dot Indicator -->
-          <div class="active-dot w-3 h-3 bg-white rounded-full shadow-md" style="display: <%= is_active ? 'block' : 'none' %>;"></div>
+        <!-- THE NEON BRACKET (Targeting Reticle) -->
+        <div class="theme-reticle w-12 h-12 relative mb-2 transition-all duration-300 group-hover:scale-110" data-theme-key="<%= key %>">
+          <!-- Brackets -->
+          <div class="bracket-tl absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 transition-all duration-300"
+               style="border-color: <%= is_active ? data[:primary] : data[:primary] + '40' %>; box-shadow: <%= is_active ? "0 0 10px #{data[:primary]}" : "none" %>"></div>
+          <div class="bracket-tr absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 transition-all duration-300"
+               style="border-color: <%= is_active ? data[:primary] : data[:primary] + '40' %>; box-shadow: <%= is_active ? "0 0 10px #{data[:primary]}" : "none" %>"></div>
+          <div class="bracket-bl absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 transition-all duration-300"
+               style="border-color: <%= is_active ? data[:primary] : data[:primary] + '40' %>; box-shadow: <%= is_active ? "0 0 10px #{data[:primary]}" : "none" %>"></div>
+          <div class="bracket-br absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 transition-all duration-300"
+               style="border-color: <%= is_active ? data[:primary] : data[:primary] + '40' %>; box-shadow: <%= is_active ? "0 0 10px #{data[:primary]}" : "none" %>"></div>
+          <!-- Center Dot -->
+          <div class="absolute inset-0 m-auto w-2 h-2 rounded-full transition-all duration-300"
+               style="background-color: <%= data[:primary] %>; box-shadow: 0 0 8px <%= data[:primary] %>; opacity: <%= is_active ? '1' : '0.4' %>"></div>
         </div>
         <!-- LABEL TEXT -->
-        <span class="mt-2 text-[10px] font-orbitron tracking-widest opacity-60 group-hover:opacity-100 transition-opacity" style="color: <%= is_active ? data[:primary] : '#64748b' %>">
+        <span class="text-[9px] font-orbitron tracking-[0.2em] transition-all duration-300 <%= is_active ? '' : 'opacity-40' %>" style="color: <%= data[:primary] %>">
           <%= data[:name].upcase %>
         </span>
       </label>
@@ -48,13 +57,14 @@
 <% primary = @theme_colors[:primary] %>
 <% secondary = @theme_colors[:secondary] %>
 <!-- Submit Button - Fixed width to prevent horizontal overflow -->
-<%= submit_tag "► INITIATE SCAN",
-       class: "cyber-button font-orbitron font-bold py-4 px-6 rounded-lg shadow-lg transition-all transform hover:scale-[1.02] cursor-pointer tracking-[0.2em] text-sm md:text-base theme-submit-button w-full max-w-[200px] mx-auto block",
-       style: "background: linear-gradient(135deg, #{primary} 0%, #{secondary} 100%); color: #000; border: none;" %>
+<%= button_tag type: 'submit',
+      class: "cyber-button font-orbitron font-bold py-4 px-6 rounded-lg shadow-lg transition-all transform hover:scale-[1.02] cursor-pointer tracking-[0.2em] text-sm md:text-base theme-submit-button w-full max-w-[220px] mx-auto flex items-center justify-center gap-2",
+      style: "background: linear-gradient(135deg, #{primary} 0%, #{secondary} 100%); color: #000; border: none;" do %>
+  <span>► INITIATE SCAN</span>
+<% end %>
 <!-- Helper text -->
 <div class="mt-4 text-center">
   <p class="font-jetbeans text-[9px] text-slate-600">
-    <span class="cursor-blink" style="color: <%= primary %>;">█</span>
     Press ENTER or click to execute scan sequence
   </p>
 </div>

@@ -24,17 +24,32 @@
           root.style.setProperty('--primary', colors.primary);
           root.style.setProperty('--secondary', colors.secondary);
 
-          // Update Active State Visuals (Borders)
-          document.querySelectorAll('.theme-btn-circle').forEach(el => {
-            el.style.borderColor = 'transparent';
-            el.querySelector('.active-dot').style.display = 'none';
-          });
+          // Update Reticle States
+          document.querySelectorAll('.theme-reticle').forEach(reticle => {
+            const key = reticle.dataset.themeKey;
+            const themeColors = themeData[key];
+            const isActive = (key === theme);
 
-          const activeBtn = e.target.closest('label').querySelector('.theme-btn-circle');
-          if (activeBtn) {
-            activeBtn.style.borderColor = '#ffffff';
-            activeBtn.querySelector('.active-dot').style.display = 'block';
-          }
+            const brackets = reticle.querySelectorAll('div[class^="bracket-"]');
+            const dot = reticle.querySelector('.rounded-full');
+            const label = reticle.closest('label').querySelector('span');
+
+            if (isActive) {
+              brackets.forEach(b => {
+                b.style.borderColor = themeColors.primary;
+                b.style.boxShadow = `0 0 10px ${themeColors.primary}`;
+              });
+              dot.style.opacity = '1';
+              label.style.opacity = '1';
+            } else {
+              brackets.forEach(b => {
+                b.style.borderColor = themeColors.primary + '40';
+                b.style.boxShadow = 'none';
+              });
+              dot.style.opacity = '0.4';
+              label.style.opacity = '0.4';
+            }
+          });
 
           // Update Submit Button Gradient
           const submitBtn = document.querySelector('.theme-submit-button');
