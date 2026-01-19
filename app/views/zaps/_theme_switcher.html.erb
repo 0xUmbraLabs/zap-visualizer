@@ -24,30 +24,39 @@
           root.style.setProperty('--primary', colors.primary);
           root.style.setProperty('--secondary', colors.secondary);
 
-          // Update Reticle States
+          // Update Reticle States (The Neon Brackets)
           document.querySelectorAll('.theme-reticle').forEach(reticle => {
             const key = reticle.dataset.themeKey;
             const themeColors = themeData[key];
             const isActive = (key === theme);
 
+            // Select the 4 corner brackets and the center dot
             const brackets = reticle.querySelectorAll('div[class^="bracket-"]');
-            const dot = reticle.querySelector('.rounded-full');
-            const label = reticle.closest('label').querySelector('span');
+            const dot = reticle.querySelector('div.rounded-full');
+            // The label is the text span in the parent label element
+            const label = reticle.closest('label').querySelector('span:last-child');
 
             if (isActive) {
+              // Active State: Full Glow and bright
               brackets.forEach(b => {
                 b.style.borderColor = themeColors.primary;
                 b.style.boxShadow = `0 0 10px ${themeColors.primary}`;
               });
-              dot.style.opacity = '1';
-              label.style.opacity = '1';
+              if (dot) dot.style.opacity = '1';
+              if (label) {
+                label.classList.remove('opacity-40');
+                label.style.color = themeColors.primary; // Snap to active color
+              }
             } else {
+              // Inactive State: Dimmed
               brackets.forEach(b => {
-                b.style.borderColor = themeColors.primary + '40';
+                b.style.borderColor = themeColors.primary + '40'; // 40 hex = ~25% opacity
                 b.style.boxShadow = 'none';
               });
-              dot.style.opacity = '0.4';
-              label.style.opacity = '0.4';
+              if (dot) dot.style.opacity = '0.4';
+              if (label) {
+                label.classList.add('opacity-40');
+              }
             }
           });
 
