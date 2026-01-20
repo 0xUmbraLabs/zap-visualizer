@@ -1,405 +1,52 @@
-<% # === ARASAKA DATA-SLATE THEME SETUP === %>
-<% theme_colors = ZapsController::THEME_COLORS[@theme] || ZapsController::THEME_COLORS["matrix"] %>
-<% primary = theme_colors[:primary] %>
-<% secondary = theme_colors[:secondary] %>
-<% profile = @profile || {} %>
-<% display_name = profile[:name].presence || "Anonymous" %>
-<% bio = profile[:about].presence || Quotes.random %>
-<% avatar_url = profile[:picture].presence || "https://robohash.org/#{@npub}?set=set4" %>
-<% # Universal Nostr Link via njump.me %>
-<% universal_url = "https://njump.me/#{@npub}" %>
-<% # === CALCULATED STATS === %>
-<% zap_count = @recent_zaps.count %>
-<% avg_zap = zap_count > 0 ? (@total_sats / zap_count) : 0 %>
-<% max_zap = @recent_zaps.map { |z| z[:amount_sats] }.max || 0 %>
-<% first_zap_date = @recent_zaps.last&.dig(:created_at) %>
-<% days_ago = first_zap_date ? ((Time.now - first_zap_date) / 1.day).round : 0 %>
-<%= turbo_stream_from "zap_#{@npub}" %>
-<style>
-  /* === DATA-SLATE CARD STYLES === */
-  :root {
-    --primary: <%= primary %>;
-    --secondary: <%= secondary %>;
-    --accent: <%= primary %>40;
-    --noise-base: rgba(0, 0, 0, 0.4);
-  }
-
-  /* Asymmetrical Card Chassis - Improved for Horizontal/Fluid growth */
-  .data-slate-card {
-    /* Removed aggressive clip-path that caused clipping */
-    background: rgba(10, 10, 10, 0.95);
-    backdrop-filter: blur(25px);
-    -webkit-backdrop-filter: blur(25px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow:
-      0 0 0 1px var(--primary),
-      0 20px 50px -10px rgba(0, 0, 0, 0.7);
-    position: relative;
-    /* Removed overflow: hidden to allow shadows/glows if needed, or keeping it but with padding */
-  }
-
-  /* Decorative corners instead of clip-path */
-  .card-corner {
-    position: absolute;
-    width: 20px;
-    height: 20px;
-    border: 2px solid var(--primary);
-    z-index: 30;
-  }
-  .corner-tl { top: -1px; left: -1px; border-right: none; border-bottom: none; }
-  .corner-br { bottom: -1px; right: -1px; border-left: none; border-top: none; }
-
-  /* New Pane Layouts */
-  .identity-pane {
-    background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 100%);
-    border-right: 1px solid rgba(255,255,255,0.05);
-  }
-
-  .data-pane {
-    background: rgba(0,0,0,0.2);
-  }
-
-  /* Modular Data Blocks - Refined */
-  .data-module {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 1rem;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .data-module:hover {
-    border-color: var(--primary);
-    background: rgba(var(--primary), 0.05);
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-  }
-
-  .data-module::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 2px;
-    height: 100%;
-    background: var(--primary);
-    opacity: 0.5;
-  }
-
-  .data-module-label {
-    font-size: 9px;
-    font-family: 'Inter', sans-serif;
-    font-weight: 700;
-    color: var(--primary);
-    letter-spacing: 1px;
-    margin-bottom: 0.5rem;
-    text-transform: uppercase;
-    opacity: 0.8;
-  }
-
-  /* Typography */
-  .font-inter { font-family: 'Inter', sans-serif; }
-
-  .stat-value {
-    font-family: 'Orbitron', sans-serif;
-    font-weight: 800;
-    line-height: 1;
-  }
-
-  /* Tactical Control Deck */
-  .control-deck {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    padding: 1rem;
-    background: rgba(0, 0, 0, 0.6);
-    gap: 1rem;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-  }
-
-  .control-button {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    padding: 0.75rem 1.5rem;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    transition: all 0.2s ease;
-    border-radius: 8px;
-    color: white;
-    font-family: 'Inter', sans-serif;
-    font-weight: 600;
-    font-size: 14px;
-  }
-
-  .control-button:hover {
-    background: var(--primary);
-    color: black;
-    border-color: var(--primary);
-    transform: translateY(-2px);
-    box-shadow: 0 0 20px var(--accent);
-  }
-
-  .control-button svg {
-    transition: transform 0.2s ease;
-  }
-
-  .control-button:hover svg {
-    transform: scale(1.1);
-  }
-
-  /* Hero Number Glow */
-  .hero-glow {
-    text-shadow: 0 0 40px var(--primary);
-  }
-
-  /* Tech Annotations */
-  .tech-annotation {
-    font-size: 8px;
-    font-family: 'JetBrains Mono', monospace;
-    color: rgba(255, 255, 255, 0.2);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  /* === NEW DYNAMIC EFFECTS === */
-  .glitch {
-    position: relative;
-    display: inline-block;
-  }
-  .glitch::before, .glitch::after {
-    content: attr(data-text);
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: transparent;
-  }
-  .glitch::before {
-    left: 2px;
-    text-shadow: -2px 0 var(--secondary);
-    clip: rect(44px, 450px, 56px, 0);
-    animation: glitch-anim 5s infinite linear alternate-reverse;
-  }
-  .glitch::after {
-    left: -2px;
-    text-shadow: -2px 0 var(--primary);
-    clip: rect(44px, 450px, 56px, 0);
-    animation: glitch-anim2 5s infinite linear alternate-reverse;
-  }
-
-  @keyframes glitch-anim {
-    0% { clip: rect(31px, 9999px, 94px, 0); }
-    20% { clip: rect(62px, 9999px, 42px, 0); }
-    40% { clip: rect(16px, 9999px, 78px, 0); }
-    60% { clip: rect(58px, 9999px, 43px, 0); }
-    80% { clip: rect(93px, 9999px, 32px, 0); }
-    100% { clip: rect(2px, 9999px, 86px, 0); }
-  }
-
-  @keyframes glitch-anim2 {
-    0% { clip: rect(65px, 9999px, 100px, 0); }
-    20% { clip: rect(23px, 9999px, 64px, 0); }
-    40% { clip: rect(81px, 9999px, 92px, 0); }
-    60% { clip: rect(12px, 9999px, 54px, 0); }
-    80% { clip: rect(44px, 9999px, 12px, 0); }
-    100% { clip: rect(76px, 9999px, 20px, 0); }
-  }
-
-  .grid-pattern {
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-    background-size: 50px 50px;
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    pointer-events: none;
-    z-index: -10;
-    animation: grid-drift 60s linear infinite;
-  }
-
-  @keyframes grid-drift {
-    from { background-position: 0 0; }
-    to { background-position: 50px 50px; }
-  }
-
-  .particle {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    background: var(--primary);
-    border-radius: 50%;
-    opacity: 0.3;
-    pointer-events: none;
-    animation: float-up 20s linear infinite;
-  }
-
-  @keyframes float-up {
-    0% { transform: translateY(100vh); opacity: 0; }
-    50% { opacity: 0.5; }
-    100% { transform: translateY(-10vh); opacity: 0; }
-  }
-
-  .scanlines {
-    background: linear-gradient(
-      to bottom,
-      transparent,
-      transparent 50%,
-      rgba(0, 0, 0, 0.1) 50%,
-      rgba(0, 0, 0, 0.1)
-    );
-    background-size: 100% 4px;
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    pointer-events: none;
-    z-index: 1000;
-  }
-</style>
-<!-- ========== VFX BACKGROUND ========== -->
-<div class="fixed inset-0 bg-[#020202] -z-20"></div>
-<div class="grid-pattern"></div>
-<div class="scanlines"></div>
-<div class="noise-overlay"></div>
-<div class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
-  <% 15.times do %>
-    <div class="particle" style="left: <%= rand(100) %>%; animation-delay: <%= rand(20) %>s; animation-duration: <%= 15 + rand(10) %>s;"></div>
-  <% end %>
-</div>
-<!-- ========== MAIN WRAPPER ========== -->
-<div class="min-h-screen flex flex-col items-center justify-center p-4 md:p-8">
-  <!-- ========== THE DATA-SLATE CARD (Screenshot Target) ========== -->
-  <div id="zap-stats-card" class="data-slate-card w-full max-w-[440px] md:max-w-[900px] flex flex-col md:flex-row overflow-hidden">
-    <!-- Corners -->
-    <div class="card-corner corner-tl"></div>
-    <div class="card-corner corner-br"></div>
-    <!-- Scanline Effect -->
-    <div class="scanline-sweep"></div>
-    <!-- ========== LEFT PANE: IDENTITY ========== -->
-    <div class="identity-pane w-full md:w-[340px] flex flex-col items-center p-8 relative z-10">
-      <div class="flex flex-col items-center w-full">
-        <!-- Status Indicator -->
-        <div class="flex items-center gap-2 mb-8 self-start">
-          <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
-          <span class="text-[10px] font-inter font-bold tracking-[0.2em] text-white/40 uppercase">System Online</span>
-        </div>
-        <!-- Hexagon Avatar -->
-        <div class="w-40 h-40 hex-avatar mb-6 relative group">
-          <div class="hex-inner w-full h-full flex items-center justify-center overflow-hidden">
-            <img src="<%= avatar_url %>" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-all duration-500 scale-105 group-hover:scale-110" />
-          </div>
-        </div>
-        <!-- Identity Text -->
-        <div class="text-center mb-6">
-          <h1 class="text-3xl md:text-4xl font-black font-inter text-white tracking-tight mb-2 leading-tight uppercase glitch" data-text="<%= display_name %>">
-            <%= display_name %>
-          </h1>
-          <div class="inline-block px-3 py-1 bg-white/5 border border-white/10 rounded-full">
-            <span class="text-[10px] font-mono text-white/40 tracking-tighter"><%= @npub.truncate(24, omission: "...") %></span>
-          </div>
-        </div>
-        <!-- Bio / Quote -->
-        <div class="relative w-full">
-          <div class="absolute -left-2 top-0 text-3xl font-serif text-white/10">"</div>
-          <p class="text-sm font-inter text-white/70 italic leading-relaxed px-4 text-center">
-            <%= bio %>
-          </p>
-          <div class="absolute -right-2 bottom-0 text-3xl font-serif text-white/10">"</div>
-        </div>
-      </div>
-      <!-- Footer-ish branding in left pane -->
-      <div class="mt-auto pt-8 w-full border-t border-white/5 flex flex-col gap-2">
-        <div class="flex justify-between items-center">
-          <span class="text-[9px] font-bold font-inter text-white/20 tracking-widest uppercase">Protocol: Nostr</span>
-          <span class="text-[9px] font-bold font-inter text-white/20 tracking-widest uppercase">Rev: 2.0.4</span>
-        </div>
-      </div>
-    </div>
-    <!-- ========== RIGHT PANE: DATA ========== -->
-    <div class="data-pane flex-1 flex flex-col p-8 relative z-10">
-      <!-- Top Header -->
-      <div class="flex justify-between items-start mb-8">
-        <div class="flex flex-col">
-          <span class="text-[10px] font-inter font-black text-white/30 tracking-[0.3em] uppercase mb-1">Session Data</span>
-          <div class="h-1 w-12 bg-primary"></div>
-        </div>
-        <div class="text-[12px] font-mono text-white/40 bg-black/40 px-3 py-1 rounded border border-white/5">
-          <%= Time.now.strftime("%Y-%m-%d %H:%M") %>
-        </div>
-      </div>
       <!-- Main Stats Grid -->
-      <div class="flex-1 flex flex-col gap-6">
-        <!-- Hero Stat -->
-        <div class="data-module group">
-          <div class="data-module-label">TOTAL_IMPACT</div>
-          <div class="flex items-baseline gap-3">
-            <span class="text-5xl md:text-6xl stat-value text-white hero-glow tabular-nums">
-              <%= number_with_delimiter(@total_sats) %>
-            </span>
-            <span class="text-xs font-inter font-bold text-white/30 tracking-widest uppercase">SATS</span>
-          </div>
-          <p class="text-[10px] font-inter text-white/40 mt-2 uppercase tracking-widest">Aggregated value from recent history</p>
-        </div>
-        <!-- Secondary Stats Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="data-module">
-            <div class="data-module-label">AVG_ZAP</div>
-            <div class="flex items-baseline gap-2">
-              <span class="text-2xl md:text-3xl stat-value text-white">
-                <%= number_with_delimiter(avg_zap) %>
-              </span>
-              <span class="text-[10px] font-inter font-bold text-white/20 uppercase">Sats</span>
-            </div>
-          </div>
-          <div class="data-module">
-            <div class="data-module-label">MAX_ZAP</div>
-            <div class="flex items-baseline gap-2">
-              <span class="text-2xl md:text-3xl stat-value text-white">
-                <%= number_with_delimiter(max_zap) %>
-              </span>
-              <span class="text-[10px] font-inter font-bold text-white/20 uppercase">Sats</span>
-            </div>
-          </div>
-        </div>
+<div class="flex-1 flex flex-col gap-6">
+  <!-- Hero Stat -->
+  <div class="data-module group">
+    <div class="data-module-label">TOTAL_IMPACT</div>
+    <div class="flex items-baseline gap-3">
+      <span class="text-5xl md:text-6xl stat-value text-white hero-glow tabular-nums">
+        <%= number_with_delimiter(@total_sats) %>
+      </span>
+      <span class="text-xs font-inter font-bold text-white/30 tracking-widest uppercase">SATS</span>
+    </div>
+    <p class="text-[10px] font-inter text-white/40 mt-2 uppercase tracking-widest">Aggregated value from recent history</p>
+  </div>
+  <!-- Secondary Stats Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="data-module">
+      <div class="data-module-label">AVG_ZAP</div>
+      <div class="flex items-baseline gap-2">
+        <span class="text-2xl md:text-3xl stat-value text-white">
+          <%= number_with_delimiter(avg_zap) %>
+        </span>
+        <span class="text-[10px] font-inter font-bold text-white/20 uppercase">Sats</span>
       </div>
-      <!-- Footer: Short Link & Attribution -->
-      <div class="mt-8 flex justify-between items-end border-t border-white/10 pt-6 px-4 md:px-8">
-        <div class="flex gap-2">
-          <!-- QR Code (Primary Action) -->
-          <div class="relative bg-white p-1 rounded-lg shadow-[0_0_15px_rgba(255,255,255,0.1)]">
-            <div class="w-24 h-24 flex items-center justify-center">
-              <%= qr_code_svg(universal_url, size: 16, module_size: 4) %>
-            </div>
-          </div>
-          <!-- Made by Short Link -->
-          <div class="flex flex-col items-end">
-            <a href="https://njump.me/<%= @npub %>" target="_blank" rel="nofollow noopener noreferrer" class="flex items-center gap-2 group">
-              <svg class="w-4 h-4 text-slate-400 group-hover:text-primary transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003 3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-              </svg>
-              <span class="text-[8px] font-mono text-slate-600 group-hover:text-primary transition-colors">njump.me</span>
-            </a>
-          </div>
-        </div>
-      <% end %>
-      <span class="text-[9px] font-mono text-primary/40 border-l border-white/10 pl-3 uppercase tracking-tighter">Made by zapvis.com</span>
+    </div>
+    <div class="data-module">
+      <div class="data-module-label">MAX_ZAP</div>
+      <div class="flex items-baseline gap-2">
+        <span class="text-2xl md:text-3xl stat-value text-white">
+          <%= number_with_delimiter(max_zap) %>
+        </span>
+        <span class="text-[10px] font-inter font-bold text-white/20 uppercase">Sats</span>
+      </div>
     </div>
   </div>
-  <div class="flex gap-2">
-    <div class="w-1 h-4 bg-white/20"></div>
-    <div class="w-1 h-4 bg-white/10"></div>
-    <div class="w-1 h-4 bg-white/5"></div>
-  </div>
 </div>
-<div class="group relative">
-  <div class="absolute -inset-2 bg-white/5 rounded-lg blur opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<!-- Footer: Short Link & Attribution -->
+<div class="mt-auto flex justify-between items-end border-t border-white/10 pt-6">
+  <div class="flex flex-col gap-1">
+    <span class="text-[10px] font-inter font-black text-white/40 tracking-[0.4em] uppercase">Visualizer</span>
+    <a href="https://zapvis.com" target="_blank" class="text-[9px] font-mono text-primary/60 hover:text-primary transition-colors border-l border-white/10 pl-3 uppercase tracking-tighter">
+      // SOURCE: ZAPVIS.COM
+    </a>
+  </div>
+  <!-- QR Code -->
   <div class="relative bg-white p-1 rounded-sm shadow-[0_0_15px_rgba(255,255,255,0.1)]">
-    <%= qr_code_svg(universal_url, size: 10, module_size: 4) %>
+    <div class="w-16 h-16">
+      <%= qr_code_svg(universal_url, size: 10, module_size: 3) %>
+    </div>
   </div>
-</div>
 </div>
 </div>
 </div>
@@ -417,7 +64,7 @@
           <svg class="w-5 h-5 text-primary group-hover:text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003 3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
           </svg>
-          <span>Download High-Res Card</span>
+          <span>Download Card</span>
         </button>
       <% end %>
     </div>
@@ -426,14 +73,14 @@
       <svg class="w-5 h-5 text-primary group-hover:text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
       </svg>
-      <span class="control-button-label">Copy Public Link</span>
+      <span class="control-button-label">Copy Link</span>
     </button>
     <!-- Reset Control -->
     <%= link_to root_path, class: "control-button group" do %>
       <svg class="w-5 h-5 text-primary group-hover:text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
       </svg>
-      <span>New Identity Scan</span>
+      <span>New Scan</span>
     <% end %>
   </div>
   <!-- ========== FOOTER INFO ========== -->
@@ -450,19 +97,16 @@
     navigator.clipboard.writeText(window.location.href);
     const span = btn.querySelector('.control-button-label');
     const originalText = span.innerText;
-    const dot = btn.querySelector('.control-button-center-dot');
+    const dot = btn.querySelector('.control-button-center-dot'); // Note: dot might not exist in new button style
 
     span.innerText = "COPIED!";
     span.style.color = "var(--primary)";
     btn.style.borderColor = "var(--primary)";
-    dot.style.opacity = "1";
-    dot.style.boxShadow = "0 0 8px var(--primary)";
+
     setTimeout(() => {
       span.innerText = originalText;
       span.style.color = "";
       btn.style.borderColor = "";
-      dot.style.opacity = "0.4";
-      dot.style.boxShadow = "";
     }, 2000);
   }
 </script>
