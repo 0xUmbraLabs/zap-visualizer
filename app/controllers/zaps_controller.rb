@@ -31,14 +31,13 @@ class ZapsController < ApplicationController
       flash[:alert] = result[:error]
       redirect_to root_path
     else
-      @all_zaps = result[:recent_zaps]
-      @filtered_zaps = @all_zaps  # No timeframe filtering - show all
-      @total_sats = @filtered_zaps.sum { |z| z[:amount_sats] }
-      @recent_zaps = @filtered_zaps.take(10)
+      @recent_zaps = result[:recent_zaps]
+      @total_sats = result[:total_sats]
       @stats_data = { total_sats: @total_sats, recent_zaps: @recent_zaps }
       @profile = result[:profile] || {}
 
-      @qr_url = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=#{CGI.escape("https://primal.net/p/#{@npub}")}&color=#{@theme_colors[:primary].gsub('#', '')}&bgcolor=transparent&format=svg"
+      # Update QR URL to use njump for universal compatibility
+      @qr_url = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=#{CGI.escape("https://njump.me/#{@npub}")}&color=#{@theme_colors[:primary].gsub('#', '')}&bgcolor=transparent&format=svg"
     end
   end
 

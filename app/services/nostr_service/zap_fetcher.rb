@@ -6,16 +6,18 @@ require "ostruct"
 module NostrService
   class ZapFetcher
     RELAY_URL = "wss://relay.primal.net"
-    TIMEOUT = 3 # seconds
+    TIMEOUT = 5 # Increased for better data gathering
 
     def initialize(npub)
       @npub = npub
+      @total_sats = 0
+      @recent_zaps = []
     end
 
     def fetch
       if Rails.env.development? && ENV["MOCK_NOSTR"] == "true"
         return {
-          total_sats: 884800,
+          total_sats: 2450800,
           recent_zaps: [
             { id: "1", amount_sats: 50000, sender: "npub1...mock1", created_at: Time.now - 3600 },
             { id: "2", amount_sats: 21000, sender: "npub1...mock2", created_at: Time.now - 7200 },
@@ -47,36 +49,56 @@ module NostrService
         client.relays << relay
 
         client.on(:open) do
-          puts "✅ Connected to Relay: #{RELAY_URL}"
+          # Request 1: Recent Zaps
           client.request([ "REQ", subscription_id, filter ])
+          
+          # Request 2: User Stats (Total Zaps/Sats) from Primal Cache
+          stats_req = [
+            "REQ", 
+            "stats_#{subscription_id}", 
+            {
+              "cache" => [
+                "user_profile",
+                { "pubkey" => hex_key }
+              ]
+            }
+          ]
+          client.request(stats_req)
         end
 
         client.on(:message) do |msg|
-          event = msg
-
           if msg.is_a?(Array) && msg[0] == "EVENT"
              event_data = msg[2]
              event = OpenStruct.new(event_data)
-
-             if event.kind == 9735
-               puts "⚡ GOT ZAP EVENT: #{event.id} | Tags: #{event.tags}"
-             end
 
              event.kind = event_data["kind"] || event_data[:kind]
              event.tags = event_data["tags"] || event_data[:tags]
              event.id = event_data["id"] || event_data[:id]
              event.pubkey = event_data["pubkey"] || event_data[:pubkey]
              event.created_at = event_data["created_at"] || event_data[:created_at]
-          end
+             content = event_data["content"] || event_data[:content]
 
-          if event && event.respond_to?(:kind) && event.kind == 9735
-            zap_data = extract_zap_data(event)
-            if zap_data[:amount_sats] > 0
-              @total_sats ||= 0
-              @total_sats += zap_data[:amount_sats]
-              @recent_zaps ||= []
-              @recent_zaps << zap_data
-            end
+             # Kind 9735: Zap Receipt
+             if event.kind == 9735
+               zap_data = extract_zap_data(event)
+               if zap_data[:amount_sats] > 0
+                 # We don't sum here anymore for total, just for recent list
+                 @recent_zaps << zap_data
+               end
+             end
+
+             # Kind 10000105: Primal User Stats
+             if event.kind == 10000105
+                begin
+                  stats = JSON.parse(content)
+                  # Primal returns total_satszapped
+                  if stats["total_satszapped"]
+                    @total_sats = stats["total_satszapped"].to_i
+                  end
+                rescue => e
+                  Rails.logger.error "Stats Parse Error: #{e.message}"
+                end
+             end
           end
         end
 
@@ -84,7 +106,7 @@ module NostrService
           begin
             client.connect
           rescue => e
-            puts "❌ Connection Error: #{e.message}"
+            Rails.logger.error "❌ Connection Error: #{e.message}"
           end
         end
 
@@ -92,13 +114,17 @@ module NostrService
 
         thread.kill
 
+        # Fallback if Primal stats didn't return
+        if @total_sats == 0 && @recent_zaps.any?
+           @total_sats = @recent_zaps.sum { |z| z[:amount_sats] }
+        end
+
         {
-          total_sats: @total_sats || 0,
-          recent_zaps: (@recent_zaps || []).take(10)
+          total_sats: @total_sats,
+          recent_zaps: @recent_zaps.sort_by { |z| z[:created_at] }.reverse.take(10)
         }
       rescue => e
         Rails.logger.error("ZapFetch Error: #{e.message}")
-        puts e.backtrace.join("\n")
         error_response("Debug Error: #{e.message}")
       end
     end
@@ -130,8 +156,6 @@ module NostrService
       amount_msats = 0
       if amount_tag
         amount_msats = amount_tag[1].to_i
-      else
-        puts "⚠️ Found Zap without amount tag! ID: #{event.id}"
       end
 
       amount_sats = amount_msats / 1000
@@ -152,7 +176,7 @@ module NostrService
       @filter ||= Nostr::Filter.new(
         kinds: [ 9735 ],
         authors: [ decode_npub_to_hex(@npub) ],
-        limit: 10
+        limit: 100 # Increased limit to get more history
       )
     end
 
