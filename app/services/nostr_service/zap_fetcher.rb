@@ -6,99 +6,39 @@ require "ostruct"
 module NostrService
   class ZapFetcher
     RELAY_URL = "wss://relay.primal.net"
-    TIMEOUT = 5 # Increased for better data gathering
+    TIMEOUT = 5
 
     def initialize(npub)
       @npub = npub
       @total_sats = 0
       @recent_zaps = []
+      @profile = {}
     end
 
-    def fetch
+    def call
       if Rails.env.development? && ENV["MOCK_NOSTR"] == "true"
-        return {
-          total_sats: 2450800,
-          recent_zaps: [
-            { id: "1", amount_sats: 50000, sender: "npub1...mock1", created_at: Time.now - 3600 },
-            { id: "2", amount_sats: 21000, sender: "npub1...mock2", created_at: Time.now - 7200 },
-            { id: "3", amount_sats: 8888, sender: "npub1...mock3", created_at: Time.now - 10800 },
-            { id: "4", amount_sats: 100000, sender: "npub1...mock4", created_at: Time.now - 14400 },
-            { id: "5", amount_sats: 5000, sender: "npub1...mock5", created_at: Time.now - 18000 },
-            { id: "6", amount_sats: 25000, sender: "npub1...mock6", created_at: Time.now - 21600 },
-            { id: "7", amount_sats: 15000, sender: "npub1...mock7", created_at: Time.now - 25200 },
-            { id: "8", amount_sats: 4200, sender: "npub1...mock8", created_at: Time.now - 28800 },
-            { id: "9", amount_sats: 30000, sender: "npub1...mock9", created_at: Time.now - 32400 },
-            { id: "10", amount_sats: 77000, sender: "npub1...mock10", created_at: Time.now - 36000 }
-          ],
-          profile: {
-            name: "CyberUser_99",
-            picture: "https://robohash.org/umbra.png?set=set4",
-            about: "Nothing stops the train. Vires in Numeris.",
-            lud16: "sats@primal.net"
-          }
-        }
+        return mock_data
       end
 
       hex_key = decode_npub_to_hex(@npub)
       return error_response("Invalid npub format") unless hex_key
 
+      # 1. Meaningful Data: Fetch "All Time" total stats from nostr.band
+      @total_sats = fetch_stats_from_api(hex_key)
+
       begin
         client = Nostr::Client.new
-
         relay = Nostr::Relay.new(url: RELAY_URL, name: "Primary")
         client.relays << relay
 
         client.on(:open) do
-          # Request 1: Recent Zaps
-          client.request([ "REQ", subscription_id, filter ])
-          
-          # Request 2: User Stats (Total Zaps/Sats) from Primal Cache
-          stats_req = [
-            "REQ", 
-            "stats_#{subscription_id}", 
-            {
-              "cache" => [
-                "user_profile",
-                { "pubkey" => hex_key }
-              ]
-            }
-          ]
-          client.request(stats_req)
+          # 3. Method: filters: Update to fetch Kind 0 and Kind 9735 (tag #p)
+          client.request([ "REQ", subscription_id, *filters(hex_key) ])
         end
 
         client.on(:message) do |msg|
           if msg.is_a?(Array) && msg[0] == "EVENT"
-             event_data = msg[2]
-             event = OpenStruct.new(event_data)
-
-             event.kind = event_data["kind"] || event_data[:kind]
-             event.tags = event_data["tags"] || event_data[:tags]
-             event.id = event_data["id"] || event_data[:id]
-             event.pubkey = event_data["pubkey"] || event_data[:pubkey]
-             event.created_at = event_data["created_at"] || event_data[:created_at]
-             content = event_data["content"] || event_data[:content]
-
-             # Kind 9735: Zap Receipt
-             if event.kind == 9735
-               zap_data = extract_zap_data(event)
-               if zap_data[:amount_sats] > 0
-                 # We don't sum here anymore for total, just for recent list
-                 @recent_zaps << zap_data
-               end
-             end
-
-             # Kind 10000105: Primal User Stats
-             if event.kind == 10000105
-                begin
-                  stats = JSON.parse(content)
-                  # Primal returns total_satszapped
-                  if stats["total_satszapped"]
-                    @total_sats = stats["total_satszapped"].to_i
-                  end
-                rescue => e
-                  Rails.logger.error "Stats Parse Error: #{e.message}"
-                end
-             end
+            process_event(msg[2])
           end
         end
 
@@ -111,17 +51,13 @@ module NostrService
         end
 
         sleep(TIMEOUT)
-
         thread.kill
 
-        # Fallback if Primal stats didn't return
-        if @total_sats == 0 && @recent_zaps.any?
-           @total_sats = @recent_zaps.sum { |z| z[:amount_sats] }
-        end
-
+        # 5. Output Structure: Return total_sats, recent_zaps, and profile
         {
           total_sats: @total_sats,
-          recent_zaps: @recent_zaps.sort_by { |z| z[:created_at] }.reverse.take(10)
+          recent_zaps: @recent_zaps.sort_by { |z| z[:created_at] }.reverse.take(10),
+          profile: @profile
         }
       rescue => e
         Rails.logger.error("ZapFetch Error: #{e.message}")
@@ -129,7 +65,91 @@ module NostrService
       end
     end
 
+    # Maintain backward compatibility for existing controller calls
+    alias_method :fetch, :call
+
     private
+
+    # 2. Method: fetch_stats_from_api
+    def fetch_stats_from_api(hex_key)
+      url = URI("https://api.nostr.band/v0/stats/profile/#{hex_key}")
+      http = Net::HTTP.new(url.host, url.port)
+      http.use_ssl = true
+      http.open_timeout = 3
+      http.read_timeout = 3
+
+      request = Net::HTTP::Get.new(url)
+      response = http.request(request)
+
+      return 0 unless response.is_a?(Net::HTTPSuccess)
+
+      data = JSON.parse(response.body)
+      msats = data.dig("stats", hex_key, "zaps_received", "msats") || 0
+      msats / 1000
+    rescue => e
+      Rails.logger.error "NostrBand API Error: #{e.message}"
+      0
+    end
+
+    def filters(hex_key)
+      [
+        { kinds: [ 0 ], authors: [ hex_key ], limit: 1 },
+        { kinds: [ 9735 ], "#p": [ hex_key ], limit: 100 }
+      ]
+    end
+
+    # 4. Method: process_events
+    def process_event(event_data)
+      kind = event_data["kind"]
+      case kind
+      when 0
+        parse_profile(event_data)
+      when 9735
+        zap_data = extract_zap_data(event_data)
+        @recent_zaps << zap_data if zap_data[:amount_sats] > 0
+      end
+    end
+
+    def parse_profile(event_data)
+      begin
+        content = JSON.parse(event_data["content"])
+        @profile = {
+          name: content["name"] || content["display_name"] || "Nostrich",
+          picture: content["picture"],
+          about: content["about"],
+          lud16: content["lud16"]
+        }
+      rescue => e
+        Rails.logger.error "Profile Parse Error: #{e.message}"
+      end
+    end
+
+    def extract_zap_data(event_data)
+      tags = event_data["tags"] || []
+
+      # Amount parsing
+      amount_tag = tags.find { |t| t[0] == "amount" }
+      amount_sats = (amount_tag ? amount_tag[1].to_i : 0) / 1000
+
+      # 4. Real Sender Parsing: Extract from NIP-57 description tag
+      sender = event_data["pubkey"]
+      description_tag = tags.find { |t| t[0] == "description" }
+      if description_tag && description_tag[1]
+        begin
+          zap_request = JSON.parse(description_tag[1])
+          sender = zap_request["pubkey"]
+        rescue
+          # Keep fallback
+        end
+      end
+
+      {
+        id: event_data["id"],
+        amount_sats: amount_sats,
+        sender: sender,
+        created_at: Time.at(event_data["created_at"])
+      }
+    end
 
     def decode_npub_to_hex(npub)
       clean = npub.to_s.strip
@@ -140,48 +160,34 @@ module NostrService
         hrp, data = Bech32.decode(clean)
         return nil unless hrp == "npub"
 
-        hex = Bech32.convert_bits(data, 5, 8, false).pack("C*").unpack1("H*")
-        hex
+        Bech32.convert_bits(data, 5, 8, false).pack("C*").unpack1("H*")
       rescue => e
         Rails.logger.error("Bech32 Decode Error: #{e.message}")
         nil
       end
     end
 
-    def extract_zap_data(event)
-      tags = event.tags || []
-
-      amount_tag = tags.find { |t| t[0] == "amount" }
-
-      amount_msats = 0
-      if amount_tag
-        amount_msats = amount_tag[1].to_i
-      end
-
-      amount_sats = amount_msats / 1000
-
-      {
-        id: event.id,
-        amount_sats: amount_sats,
-        sender: event.pubkey,
-        created_at: Time.at(event.created_at)
-      }
-    end
-
     def subscription_id
       @subscription_id ||= SecureRandom.hex(8)
     end
 
-    def filter
-      @filter ||= Nostr::Filter.new(
-        kinds: [ 9735 ],
-        authors: [ decode_npub_to_hex(@npub) ],
-        limit: 100 # Increased limit to get more history
-      )
+    def error_response(msg)
+      { total_sats: 0, recent_zaps: [], profile: {}, error: msg }
     end
 
-    def error_response(msg)
-      { total_sats: 0, recent_zaps: [], error: msg }
+    def mock_data
+      {
+        total_sats: 2450800,
+        recent_zaps: Array.new(10) { |i|
+          { id: i.to_s, amount_sats: rand(1000..100000), sender: "npub1mock#{i}", created_at: Time.now - i * 3600 }
+        },
+        profile: {
+          name: "CyberUser_99",
+          picture: "https://robohash.org/umbra.png?set=set4",
+          about: "Nothing stops the train. Vires in Numeris.",
+          lud16: "sats@primal.net"
+        }
+      }
     end
   end
 end

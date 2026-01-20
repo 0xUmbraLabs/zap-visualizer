@@ -21,7 +21,7 @@ class ZapsController < ApplicationController
 
     @theme_colors = THEME_COLORS[@theme] || THEME_COLORS["matrix"]
 
-    result = NostrService::ZapFetcher.new(@npub).fetch
+    result = NostrService::ZapFetcher.new(@npub).call
 
     if result[:error]
       puts "\n\n🔴 [DEBUG] ZAP FETCH ERROR:"
