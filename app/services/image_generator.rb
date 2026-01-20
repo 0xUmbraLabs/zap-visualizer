@@ -12,7 +12,7 @@ class ImageGenerator
   end
 
   def generate
-    screenshot_path = Rails.root.join("public", "downloads", "#{@npub}.png").to_s
+    screenshot_path = Rails.root.join("public", "downloads", "#{@npub}_#{@theme}.png").to_s
 
     Puppeteer.launch(
       headless: true,

@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html>
-    <head>
-     <title><%= content_for(:title) || "Zap Visualizer" %></title>
-     <meta name="viewport" content="width=device-width,initial-scale=1">
-     <meta name="apple-mobile-web-app-capable" content="yes">
-     <%= csrf_meta_tags %>
-     <%= csp_meta_tag %>
-     <%= action_cable_meta_tag %>
-     <%= yield :head %>
+  <head>
+    <title><%= content_for(:title) || "Zap Visualizer" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= action_cable_meta_tag %>
+    <%= yield :head %>
     <!-- Open Graph Meta Tags -->
     <% profile_name = @profile&.fetch(:name, '') %>
     <% profile_about = @profile&.fetch(:about, '') %>
@@ -23,23 +23,23 @@
                       end %>
     <meta property="og:title" content="<%= og_title %>">
     <meta property="og:description" content="<%= og_description %>">
-    <meta property="og:image" content="<%= request.base_url %>/zaps/<%= @npub %>?theme=<%= @theme %>.png">
+    <meta property="og:image" content="<%= request.base_url %>/zaps/<%= @npub %>.png?theme=<%= @theme %>">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-     <!-- Twitter Card Meta Tags -->
-     <meta name="twitter:card" content="summary_large_image">
-     <meta name="twitter:image" content="<%= request.base_url %>#{content_for(:og_image_path) || "/zaps/#{@npub}?theme=#{@theme}.png"} %>">
-     <!-- Favicon and Manifest -->
-     <link rel="manifest" href="/manifest.json">
-     <link rel="icon" href="/icon.png" type="image/png">
-     <link rel="icon" href="/icon.svg" type="image/svg+xml">
-     <link rel="apple-touch-icon" href="/icon.png">
-     <link rel="preconnect" href="https://fonts.googleapis.com">
-     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
-     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
-   </head>
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="<%= request.base_url %><%= content_for(:og_image_path) || "/zaps/#{@npub}.png?theme=#{@theme}" %>">
+    <!-- Favicon and Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  </head>
   <body class="bg-[#0a0a0a]">
     <%= yield %>
   </body>

@@ -21,23 +21,48 @@ class ZapsController < ApplicationController
 
     @theme_colors = THEME_COLORS[@theme] || THEME_COLORS["matrix"]
 
-    result = NostrService::ZapFetcher.new(@npub).call
+    respond_to do |format|
+      format.html do
+        result = NostrService::ZapFetcher.new(@npub).call
 
-    if result[:error]
-      puts "\n\n🔴 [DEBUG] ZAP FETCH ERROR:"
-      puts result[:error]
-      puts "=================================================\n\n"
+        if result[:error]
+          puts "\n\n🔴 [DEBUG] ZAP FETCH ERROR:"
+          puts result[:error]
+          puts "=================================================\n\n"
 
-      flash[:alert] = result[:error]
-      redirect_to root_path
-    else
-      @recent_zaps = result[:recent_zaps]
-      @total_sats = result[:total_sats]
-      @stats_data = { total_sats: @total_sats, recent_zaps: @recent_zaps }
-      @profile = result[:profile] || {}
+          flash[:alert] = result[:error]
+          redirect_to root_path
+        else
+          @recent_zaps = result[:recent_zaps]
+          @total_sats = result[:total_sats]
+          @stats_data = { total_sats: @total_sats, recent_zaps: @recent_zaps }
+          @profile = result[:profile] || {}
+          @relay_latency = result[:relay_latency]
+          @relay_url = result[:relay_url]
 
-      # Update QR URL to use njump for universal compatibility
-      @qr_url = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=#{CGI.escape("https://njump.me/#{@npub}")}&color=#{@theme_colors[:primary].gsub('#', '')}&bgcolor=transparent&format=svg"
+          # Update QR URL to use njump for universal compatibility
+          @qr_url = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=#{CGI.escape("https://njump.me/#{@npub}")}&color=#{@theme_colors[:primary].gsub('#', '')}&bgcolor=transparent&format=svg"
+
+          # Proactively trigger image generation for social previews
+          GenerateImageJob.perform_later(@npub, @stats_data, @theme)
+        end
+      end
+
+      format.png do
+        filepath = Rails.root.join("public", "downloads", "#{@npub}_#{@theme}.png")
+
+        unless File.exist?(filepath)
+          # Trigger generation if not found
+          ImageGenerator.generate_screenshot(@npub, theme: @theme)
+        end
+
+        if File.exist?(filepath)
+          send_file filepath, type: "image/png", disposition: "inline"
+        else
+          # Fallback to a default image if generation fails
+          render plain: "Image not found", status: :not_found
+        end
+      end
     end
   end
 

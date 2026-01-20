@@ -370,7 +370,17 @@
         <div class="flex flex-col gap-4">
           <div class="flex flex-col">
             <span class="text-[10px] font-inter font-black text-white/40 tracking-[0.4em] uppercase">Visualizer</span>
-            <span class="text-[12px] font-orbitron font-bold text-white/60 tracking-widest">NODE_STATUS: ACTIVE</span>
+            <div class="flex items-center gap-3">
+              <span class="text-[12px] font-orbitron font-bold text-white/60 tracking-widest">NODE_STATUS: SYNCED</span>
+              <% if @relay_latency %>
+                <div class="flex items-center gap-1.5 bg-black/40 px-2 py-0.5 rounded border border-white/5">
+                  <span class="w-1 h-1 bg-green-500 rounded-full animate-pulse"></span>
+                  <span class="text-[8px] font-mono text-white/50 uppercase"><%= @relay_url&.gsub('wss://', '') %></span>
+                  <span class="text-[8px] font-mono text-primary/60">[<%= @relay_latency %>ms]</span>
+                </div>
+              <% end %>
+              <span class="text-[9px] font-mono text-primary/40 border-l border-white/10 pl-3 uppercase tracking-tighter">Made by zapvis.com</span>
+            </div>
           </div>
           <div class="flex gap-2">
             <div class="w-1 h-4 bg-white/20"></div>

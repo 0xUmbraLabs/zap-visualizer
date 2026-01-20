@@ -31,7 +31,9 @@ module NostrService
         relay = Nostr::Relay.new(url: RELAY_URL, name: "Primary")
         client.relays << relay
 
+        start_time = Time.now
         client.on(:open) do
+          @relay_latency = ((Time.now - start_time) * 1000).round
           # 3. Method: filters: Update to fetch Kind 0 and Kind 9735 (tag #p)
           client.request([ "REQ", subscription_id, *filters(hex_key) ])
         end
@@ -57,7 +59,9 @@ module NostrService
         {
           total_sats: @total_sats,
           recent_zaps: @recent_zaps.sort_by { |z| z[:created_at] }.reverse.take(10),
-          profile: @profile
+          profile: @profile,
+          relay_latency: @relay_latency,
+          relay_url: RELAY_URL
         }
       rescue => e
         Rails.logger.error("ZapFetch Error: #{e.message}")
@@ -69,6 +73,13 @@ module NostrService
     alias_method :fetch, :call
 
     private
+
+    def measure_latency(client)
+      start_time = Time.now
+      client.on(:open) do
+        @relay_latency = ((Time.now - start_time) * 1000).round
+      end
+    end
 
     # 2. Method: fetch_stats_from_api
     def fetch_stats_from_api(hex_key)
@@ -186,7 +197,8 @@ module NostrService
           picture: "https://robohash.org/umbra.png?set=set4",
           about: "Nothing stops the train. Vires in Numeris.",
           lud16: "sats@primal.net"
-        }
+        },
+        relay_latency: rand(20..150)
       }
     end
   end
