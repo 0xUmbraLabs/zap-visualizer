@@ -23,148 +23,131 @@
     --noise-base: rgba(0, 0, 0, 0.4);
   }
 
-  /* Asymmetrical Card Chassis */
+  /* Asymmetrical Card Chassis - Improved for Horizontal/Fluid growth */
   .data-slate-card {
-    clip-path: polygon(0 0, 100% 0, 100% 85%, 90% 100%, 0 100%);
-    background: rgba(10, 10, 10, 0.9);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    /* Removed aggressive clip-path that caused clipping */
+    background: rgba(10, 10, 10, 0.95);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
     border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow:
       0 0 0 1px var(--primary),
-      0 20px 50px -10px rgba(0, 0, 0, 0.5),
-      inset 0 0 20px rgba(0, 0, 0, 0.2);
+      0 20px 50px -10px rgba(0, 0, 0, 0.7);
+    position: relative;
+    /* Removed overflow: hidden to allow shadows/glows if needed, or keeping it but with padding */
+  }
+
+  /* Decorative corners instead of clip-path */
+  .card-corner {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--primary);
+    z-index: 30;
+  }
+  .corner-tl { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+  .corner-br { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+  /* New Pane Layouts */
+  .identity-pane {
+    background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+    border-right: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .data-pane {
+    background: rgba(0,0,0,0.2);
+  }
+
+  /* Modular Data Blocks - Refined */
+  .data-module {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 1rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
     overflow: hidden;
   }
 
-  /* Industrial Noise Texture */
-  .noise-overlay {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
-    opacity: 0.035;
-    background-image:
-      repeating-radial-gradient(
-        circle at 1px 1px,
-        var(--noise-base) 0.8%,
-        var(--noise-base) 1.2%
-      );
-    background-size: 2px 2px;
+  .data-module:hover {
+    border-color: var(--primary);
+    background: rgba(var(--primary), 0.05);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
   }
 
-  /* Scanline Animation (Enhanced) */
-  .scanline-sweep {
+  .data-module::before {
+    content: '';
     position: absolute;
     top: 0;
     left: 0;
-    right: 0;
-    height: 8px;
-    background: linear-gradient(to bottom, transparent, var(--primary), transparent);
-    opacity: 0.3;
-    animation: scan-sweep 3s linear infinite;
-    pointer-events: none;
-    z-index: 2;
-  }
-
-  @keyframes scan-sweep {
-    0% { top: -10%; }
-    100% { top: 110%; }
-  }
-
-  /* Grid Background */
-  .tech-grid {
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-    background-size: 30px 30px;
-  }
-
-  /* Hexagon Clip Path */
-  .hex-avatar {
-    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    width: 2px;
+    height: 100%;
     background: var(--primary);
-    padding: 2px;
-  }
-
-  .hex-inner {
-    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-    background: #000;
-  }
-
-  /* Modular Data Blocks */
-  .data-module {
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    padding: 0.75rem 1rem;
-    transition: all 0.3s ease;
-    position: relative;
-  }
-
-  .data-module:hover {
-    border-color: var(--accent);
-    background: rgba(255, 255, 255, 0.04);
-    box-shadow: 0 0 12px var(--accent), inset 0 0 10px rgba(255, 255, 255, 0.02);
+    opacity: 0.5;
   }
 
   .data-module-label {
-    font-size: 8px;
-    font-family: 'JetBrains Mono', monospace;
-    color: rgba(255, 255, 255, 0.3);
-    letter-spacing: 0.5px;
-    margin-bottom: 0.25rem;
+    font-size: 9px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
     text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  /* Typography */
+  .font-inter { font-family: 'Inter', sans-serif; }
+
+  .stat-value {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 800;
+    line-height: 1;
   }
 
   /* Tactical Control Deck */
   .control-deck {
     display: flex;
-    justify-content: space-between;
-    align-items: stretch;
-    padding: 0.5rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(0, 0, 0, 0.4);
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.6);
+    gap: 1rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
   }
 
   .control-button {
-    background: transparent;
-    border: 1px solid var(--primary);
-    padding: 0.5rem 1.25rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 0.75rem 1.5rem;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    transition: all 0.3s ease;
-    position: relative;
-    flex: 1;
+    gap: 0.75rem;
+    transition: all 0.2s ease;
+    border-radius: 8px;
+    color: white;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
   }
 
   .control-button:hover {
-    border-color: var(--accent);
-    background: rgba(var(--primary), 0.1);
-    box-shadow: 0 0 15px var(--accent), inset 0 0 20px rgba(var(--primary), 0.05);
-  }
-
-  .control-button-center-dot {
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
     background: var(--primary);
-    opacity: 0.4;
-    transition: opacity 0.3s ease, box-shadow 0.3s ease;
+    color: black;
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: 0 0 20px var(--accent);
   }
 
-  .control-button:hover .control-button-center-dot {
-    opacity: 1;
-    box-shadow: 0 0 8px var(--primary);
+  .control-button svg {
+    transition: transform 0.2s ease;
   }
 
-  .control-button-label {
-    font-size: 10px;
-    font-family: 'JetBrains Mono', monospace;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+  .control-button:hover svg {
+    transform: scale(1.1);
   }
 
   /* Hero Number Glow */
@@ -188,107 +171,116 @@
 <!-- ========== MAIN WRAPPER ========== -->
 <div class="min-h-screen flex flex-col items-center justify-center p-4 md:p-8">
   <!-- ========== THE DATA-SLATE CARD (Screenshot Target) ========== -->
-  <div id="identity-card" class="data-slate-card w-full max-w-[440px] aspect-[4/5.5] flex flex-col">
+  <div id="zap-stats-card" class="data-slate-card w-full max-w-[440px] md:max-w-[900px] flex flex-col md:flex-row overflow-hidden">
+    <!-- Corners -->
+    <div class="card-corner corner-tl"></div>
+    <div class="card-corner corner-br"></div>
     <!-- Scanline Effect -->
     <div class="scanline-sweep"></div>
-    <!-- ========== HEADER MODULE ========== -->
-    <div class="px-4 py-3 flex justify-between items-center border-b border-white/10 bg-black/50 backdrop-blur z-20">
-      <div class="flex items-center gap-3">
-        <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+    <!-- ========== LEFT PANE: IDENTITY ========== -->
+    <div class="identity-pane w-full md:w-[340px] flex flex-col items-center p-8 relative z-10">
+      <div class="flex flex-col items-center w-full">
+        <!-- Status Indicator -->
+        <div class="flex items-center gap-2 mb-8 self-start">
+          <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+          <span class="text-[10px] font-inter font-bold tracking-[0.2em] text-white/40 uppercase">System Online</span>
+        </div>
+        <!-- Hexagon Avatar -->
+        <div class="w-40 h-40 hex-avatar mb-6 relative group">
+          <div class="hex-inner w-full h-full flex items-center justify-center overflow-hidden">
+            <img src="<%= avatar_url %>" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-all duration-500 scale-105 group-hover:scale-110" />
+          </div>
+        </div>
+        <!-- Identity Text -->
+        <div class="text-center mb-6">
+          <h1 class="text-3xl md:text-4xl font-black font-inter text-white tracking-tight mb-2 leading-tight uppercase">
+            <%= display_name %>
+          </h1>
+          <div class="inline-block px-3 py-1 bg-white/5 border border-white/10 rounded-full">
+            <span class="text-[10px] font-mono text-white/40 tracking-tighter"><%= @npub.truncate(24, omission: "...") %></span>
+          </div>
+        </div>
+        <!-- Bio / Quote -->
+        <div class="relative w-full">
+          <div class="absolute -left-2 top-0 text-3xl font-serif text-white/10">"</div>
+          <p class="text-sm font-inter text-white/70 italic leading-relaxed px-4 text-center">
+            <%= bio %>
+          </p>
+          <div class="absolute -right-2 bottom-0 text-3xl font-serif text-white/10">"</div>
+        </div>
+      </div>
+      <!-- Footer-ish branding in left pane -->
+      <div class="mt-auto pt-8 w-full border-t border-white/5 flex flex-col gap-2">
+        <div class="flex justify-between items-center">
+          <span class="text-[9px] font-bold font-inter text-white/20 tracking-widest uppercase">Protocol: Nostr</span>
+          <span class="text-[9px] font-bold font-inter text-white/20 tracking-widest uppercase">Rev: 2.0.4</span>
+        </div>
+      </div>
+    </div>
+    <!-- ========== RIGHT PANE: DATA ========== -->
+    <div class="data-pane flex-1 flex flex-col p-8 relative z-10">
+      <!-- Top Header -->
+      <div class="flex justify-between items-start mb-8">
         <div class="flex flex-col">
-          <span class="data-module-label" style="color: var(--primary);">DATA-SLATE_V2.0</span>
-          <span class="tech-annotation">// SYS: ONLINE</span>
+          <span class="text-[10px] font-inter font-black text-white/30 tracking-[0.3em] uppercase mb-1">Session Data</span>
+          <div class="h-1 w-12 bg-primary"></div>
+        </div>
+        <div class="text-[12px] font-mono text-white/40 bg-black/40 px-3 py-1 rounded border border-white/5">
+          <%= Time.now.strftime("%Y-%m-%d %H:%M") %>
         </div>
       </div>
-      <div class="text-[10px] font-mono text-white/60">
-        <%= Time.now.strftime("%H:%M:%S") %>
-      </div>
-    </div>
-    <!-- ========== IDENTITY CORE ========== -->
-    <div class="flex-1 flex flex-col items-center pt-6 pb-4 px-6 relative z-10">
-      <!-- Technical Annotation: Left -->
-      <div class="absolute left-2 top-4 tech-annotation hidden md:block">
-        // ID_CORE<br>
-        REF: 01
-      </div>
-      <!-- Hexagon Avatar -->
-      <div class="w-32 h-32 hex-avatar mb-5 relative group">
-        <div class="hex-inner w-full h-full flex items-center justify-center overflow-hidden">
-          <img src="<%= avatar_url %>" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity" />
-        </div>
-        <!-- Technical Annotation: Right -->
-        <div class="absolute -right-8 top-4 tech-annotation hidden md:block text-right">
-          // IMG_SRC<br>
-          ROBOHASH
-        </div>
-      </div>
-      <!-- Identity Text -->
-      <h1 class="text-4xl md:text-5xl font-black font-orbitron text-white tracking-wide mb-3 text-center leading-none">
-        <%= display_name.upcase %>
-      </h1>
-      <div class="flex items-center justify-center gap-2 opacity-50 mb-4">
-        <span class="text-[10px] font-mono bg-white/10 px-2 py-0.5 rounded"><%= @npub.truncate(14, omission: "...") %></span>
-      </div>
-      <!-- Bio -->
-      <p class="text-xs text-center font-mono text-white/70 max-w-[300px] leading-relaxed line-clamp-2">
-        "<%= truncate(bio, length: 100) %>"
-      </p>
-    </div>
-    <!-- ========== DATA MODULES (Stats) ========== -->
-    <div class="px-6 pb-6 relative z-10">
-      <!-- Technical Annotation -->
-      <div class="absolute right-4 top-2 tech-annotation hidden md:block">
-        // STAT_LCK<br>
-        VAL: LOCK
-      </div>
-      <!-- Divider -->
-      <div class="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent mb-4"></div>
-      <!-- Hero Stat Module -->
-      <div class="data-module mb-4">
-        <div class="data-module-label" style="color: var(--primary);">// STAT_LIFETIME</div>
-        <div class="text-[10px] font-mono text-white/50 uppercase mb-1">Lifetime Value</div>
-        <div class="text-6xl font-black font-orbitron text-white hero-glow tabular-nums tracking-tighter">
-          <%= number_with_delimiter(@total_sats) %>
-        </div>
-        <div class="text-[9px] font-mono text-white/60 uppercase tracking-widest mt-1">Satoshis Received</div>
-      </div>
-      <!-- Secondary Stats Grid -->
-      <div class="grid grid-cols-2 gap-3 mb-4">
-        <!-- Avg Zap -->
-        <div class="data-module">
-          <div class="data-module-label">// OP_AVG</div>
-          <div class="text-[9px] font-mono text-white/50 uppercase mb-1">Avg Zap</div>
-          <div class="text-2xl font-bold font-orbitron text-white">
-            <%= number_with_delimiter(avg_zap) %>
+      <!-- Main Stats Grid -->
+      <div class="flex-1 flex flex-col gap-6">
+        <!-- Hero Stat -->
+        <div class="data-module group">
+          <div class="data-module-label">LIFETIME_IMPACT</div>
+          <div class="flex items-baseline gap-3">
+            <span class="text-5xl md:text-6xl stat-value text-white hero-glow tabular-nums">
+              <%= number_with_delimiter(@total_sats) %>
+            </span>
+            <span class="text-xs font-inter font-bold text-white/30 tracking-widest uppercase">SATS</span>
           </div>
+          <p class="text-[10px] font-inter text-white/40 mt-2 uppercase tracking-widest">Total value received via zaps</p>
         </div>
-        <!-- Max Zap -->
-        <div class="data-module">
-          <div class="data-module-label">// OP_MAX</div>
-          <div class="text-[9px] font-mono text-white/50 uppercase mb-1">Max Zap</div>
-          <div class="text-2xl font-bold font-orbitron text-white">
-            <%= number_with_delimiter(max_zap) %>
+        <!-- Secondary Stats Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="data-module">
+            <div class="data-module-label">AVG_ZAP</div>
+            <div class="flex items-baseline gap-2">
+              <span class="text-2xl md:text-3xl stat-value text-white">
+                <%= number_with_delimiter(avg_zap) %>
+              </span>
+              <span class="text-[10px] font-inter font-bold text-white/20 uppercase">Sats</span>
+            </div>
+          </div>
+          <div class="data-module">
+            <div class="data-module-label">MAX_ZAP</div>
+            <div class="flex items-baseline gap-2">
+              <span class="text-2xl md:text-3xl stat-value text-white">
+                <%= number_with_delimiter(max_zap) %>
+              </span>
+              <span class="text-[10px] font-inter font-bold text-white/20 uppercase">Sats</span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-    <!-- ========== FOOTER ========== -->
-    <div class="mt-auto bg-black/60 border-t border-white/5 p-4 flex justify-between items-end relative">
-      <!-- Technical Annotation -->
-      <div class="absolute -left-2 -top-3 tech-annotation hidden md:block text-left">
-        // NET_CON<br>
-        SECURE
-      </div>
-      <!-- Branding -->
-      <div class="flex flex-col gap-1">
-        <span class="tech-annotation text-white/40">ZAPVISUALIZER.COM</span>
-        <span class="text-[10px] font-mono text-white/60 uppercase tracking-widest">NOSTR_ID: <%= @npub.truncate(16, omission: "") %></span>
-      </div>
-      <!-- QR Code -->
-      <div class="bg-white/10 p-2 rounded border border-white/20">
-        <div class="w-16 h-16 flex items-center justify-center">
-          <div class="w-14 h-14">
-            <%= qr_code_svg(primal_url, size: 12, module_size: 3) %>
+      <!-- Bottom Branding & QR -->
+      <div class="mt-8 flex justify-between items-end border-t border-white/10 pt-6">
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-col">
+            <span class="text-[10px] font-inter font-black text-white/40 tracking-[0.4em] uppercase">Visualizer</span>
+            <span class="text-[14px] font-orbitron font-black text-white tracking-widest">ARASAKA CORP.</span>
+          </div>
+          <div class="flex gap-2">
+            <div class="w-1 h-4 bg-white/20"></div>
+            <div class="w-1 h-4 bg-white/10"></div>
+            <div class="w-1 h-4 bg-white/5"></div>
+          </div>
+        </div>
+        <div class="group relative">
+          <div class="absolute -inset-2 bg-white/5 rounded-lg blur opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          <div class="relative bg-white p-1 rounded-sm shadow-[0_0_15px_rgba(255,255,255,0.1)]">
+            <%= qr_code_svg(primal_url, size: 10, module_size: 4) %>
           </div>
         </div>
       </div>
@@ -296,70 +288,43 @@
   </div>
   <!-- END: DATA-SLATE CARD -->
   <!-- ========== TACTICAL CONTROL DECK (Screenshot Excluded) ========== -->
-  <div class="control-deck w-full max-w-[440px] mt-6" data-screenshot-exclude>
-    <!-- Download Control -->
-    <div class="data-module flex-1">
-      <div class="flex flex-col gap-2 mb-3">
-        <div class="flex items-center gap-2">
-          <div class="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></div>
-          <div class="data-module-label" style="color: var(--primary);">// ACT_DL_IMG</div>
-        </div>
-        <span class="tech-annotation">STATUS: READY</span>
-      </div>
+  <div class="w-full max-w-[900px] mt-8 flex flex-col gap-6" data-screenshot-exclude>
+    <div class="control-deck">
+      <!-- Download Control -->
       <div id="image_generation_<%= @npub %>">
         <%= form_with url: capture_zap_path(@npub), method: :post, data: { turbo_stream: true } do %>
           <%= hidden_field_tag :total_sats, @total_sats %>
           <%= hidden_field_tag :recent_zaps, @recent_zaps.to_json %>
           <%= hidden_field_tag :theme, @theme %>
-          <button type="submit" class="control-button" data-screenshot-exclude>
-            <div class="control-button-center-dot"></div>
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003 3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            <span class="control-button-label">Download Card</span>
+          <button type="submit" class="control-button group">
+            <svg class="w-5 h-5 text-primary group-hover:text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003 3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            <span>Download High-Res Card</span>
           </button>
         <% end %>
       </div>
-    </div>
-    <!-- Share Control -->
-    <div class="data-module flex-1">
-      <div class="flex flex-col gap-2 mb-3">
-        <div class="flex items-center gap-2">
-          <div class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
-          <div class="data-module-label">// ACT_SHARE</div>
-        </div>
-        <span class="tech-annotation">STATUS: STANDBY</span>
-      </div>
-      <button onclick="copyLiveLink()" class="control-button" id="copy-link-btn">
-        <div class="control-button-center-dot"></div>
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3a3 3 0 003 3l10a3 3 0 003 3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-        <span class="control-button-label">Copy Link</span>
+      <!-- Share Control -->
+      <button onclick="copyLiveLink()" class="control-button group" id="copy-link-btn">
+        <svg class="w-5 h-5 text-primary group-hover:text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+        </svg>
+        <span class="control-button-label">Copy Public Link</span>
       </button>
-    </div>
-    <!-- Reset Control -->
-    <div class="data-module flex-1">
-      <div class="flex flex-col gap-2 mb-3">
-        <div class="flex items-center gap-2">
-          <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
-          <div class="data-module-label">// ACT_RESET</div>
-        </div>
-        <span class="tech-annotation">STATUS: ARMED</span>
-      </div>
-      <%= link_to root_path,
-                 class: "control-button",
-                 data: { screenshot_exclude: true } do %>
-        <div class="control-button-center-dot"></div>
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.5 13l-2.5-1-2.5 3h2v-2.5 0 2.5 3H6V9H9l-3 3 2.5 3h2v2.5 0 2.5 3L17 12z"/></svg>
-        <span class="control-button-label">New Scan</span>
+      <!-- Reset Control -->
+      <%= link_to root_path, class: "control-button group" do %>
+        <svg class="w-5 h-5 text-primary group-hover:text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        <span>New Identity Scan</span>
       <% end %>
     </div>
-  </div>
-  <!-- ========== FOOTER INFO ========== -->
-  <div class="mt-12 text-center">
-    <p class="font-mono text-[10px] text-slate-600 tracking-[0.3em] uppercase">
-      Powered by Nostr Protocol
-    </p>
-    <p class="font-mono text-[9px] text-slate-700 mt-2">
-      Zero Knowledge • Open Source • Free Forever
-    </p>
+    <!-- ========== FOOTER INFO ========== -->
+    <div class="text-center opacity-40">
+      <p class="font-inter text-[10px] font-bold tracking-[0.5em] uppercase text-white">
+        Zero Knowledge • Nostr Protocol • Arasaka Net-Runner Suite
+      </p>
+    </div>
   </div>
 </div>
 <script>

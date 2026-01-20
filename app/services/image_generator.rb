@@ -20,7 +20,7 @@ class ImageGenerator
       args: [ "--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage", "--disable-gpu" ]
     ) do |browser|
       page = browser.new_page
-      page.viewport = Puppeteer::Viewport.new(width: 800, height: 1200)
+      page.viewport = Puppeteer::Viewport.new(width: 1200, height: 630) # Landscape for Command Center layout
 
       page.goto(@url, wait_until: "networkidle0")
 
@@ -35,7 +35,7 @@ class ImageGenerator
         }
       JS
 
-      # Capture only the stats card
+      # Capture the main stats card
       screenshot_element(page, screenshot_path)
     end
 
@@ -49,27 +49,29 @@ class ImageGenerator
   end
 
   def screenshot_element(page, output_path)
-    # Find the stats card element
+    # Find the main stats card element
     card = page.query_selector("#zap-stats-card")
 
     if card
+      # Screenshot the card element
       box = card.bounding_box
       if box
-        # Screenshot just the card element
+        # Screenshot with some padding
+        padding = 20
         page.screenshot(
           path: output_path,
           clip: {
-            x: box.x,
-            y: box.y,
-            width: box.width,
-            height: box.height
+            x: box.x - padding,
+            y: box.y - padding,
+            width: box.width + (padding * 2),
+            height: box.height + (padding * 2)
           }
         )
         return
       end
     end
 
-    # Fallback
+    # Fallback to full page if selector fails
     page.screenshot(path: output_path, full_page: true)
   end
 end
