@@ -11,6 +11,8 @@ Rails.application.routes.draw do
 
   root "zaps#new"
 
+  get "error", to: redirect("/")
+
   resource :session, only: [ :new, :create, :destroy ]
   get "login", to: "sessions#new", as: :login
   post "login", to: "sessions#create"

@@ -29,7 +29,6 @@ module NostrService
       begin
         client = Nostr::Client.new
         relay = Nostr::Relay.new(url: RELAY_URL, name: "Primary")
-        client.relays << relay
 
         start_time = Time.now
         client.on(:open) do
@@ -46,7 +45,7 @@ module NostrService
 
         thread = Thread.new do
           begin
-            client.connect
+            client.connect(relay)
           rescue => e
             Rails.logger.error "❌ Connection Error: #{e.message}"
           end
@@ -128,7 +127,8 @@ module NostrService
           name: content["name"] || content["display_name"] || "Nostrich",
           picture: content["picture"],
           about: content["about"],
-          lud16: content["lud16"]
+          lud16: content["lud16"],
+          nip05: content["nip05"]
         }
       rescue => e
         Rails.logger.error "Profile Parse Error: #{e.message}"
@@ -196,7 +196,8 @@ module NostrService
           name: "CyberUser_99",
           picture: "https://robohash.org/umbra.png?set=set4",
           about: "Nothing stops the train. Vires in Numeris.",
-          lud16: "sats@primal.net"
+          lud16: "sats@primal.net",
+          nip05: "nadir@zap.0xumbralabs.xyz"
         },
         relay_latency: rand(20..150)
       }
