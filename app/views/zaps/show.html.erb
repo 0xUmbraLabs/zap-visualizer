@@ -156,9 +156,7 @@
   }
 
   .label-glow {
-    text-shadow: 0 0 20px var(--primary);
-    color: var(--primary);
-    transition: all 0.3s ease;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.15);
   }
 
   .label-glow:hover {
@@ -473,10 +471,10 @@
         </div>
       </div>
       <!-- Footer-ish branding in left pane -->
-      <div class="mt-auto pt-8 w-full border-t border-white/5 flex flex-col gap-2 items-center justify-between">
-        <div class="flex justify-between items-center">
-          <span class="text-[9px] font-bold font-inter text-white/20 tracking-widest uppercase">Protocol: Nostr</span>
-          <span class="text-[9px] font-bold font-inter text-white/20 tracking-widest uppercase">Rev: 2.0.4</span>
+      <div class="mt-auto pt-8 w-full border-t border-white/5 flex flex-col">
+        <div class="flex justify-between items-center text-[9px] font-bold font-inter text-white/20 tracking-widest uppercase">
+          <span>Protocol: Nostr</span>
+          <span>Rev: 2.0.4</span>
         </div>
       </div>
     </div>
@@ -533,7 +531,7 @@
         <!-- Mobile: QR First (Stack) -->
         <div class="md:hidden flex flex-col items-center gap-4 mb-8">
           <div class="flex flex-col items-center gap-2">
-            <div class="text-[10px] font-inter font-black tracking-[0.2em] text-white uppercase label-glow">
+            <div class="text-[10px] font-inter font-black tracking-[0.2em] text-white/30 uppercase label-glow">
               <span class="tech-bracket animate-flicker">[</span>
               SCAN_TO_CONNECT 
               <span class="tech-bracket animate-flicker">]</span>
@@ -543,35 +541,36 @@
             </div>
           </div>
         </div>
-        <div class="flex flex-col md:flex-row md:justify-between md:items-end gap-6">
+        <div class="flex flex-col md:flex-row md:justify-between md:items-stretch gap-6">
           <!-- Left Column: Access Details -->
-          <div class="flex flex-col gap-1.5 flex-1 min-w-0">
-            <div class="text-[10px] font-inter font-black tracking-[0.2em] text-white uppercase label-glow text-center md:text-left">
+          <div class="flex flex-col flex-1 min-w-0">
+            <div class="text-[10px] font-inter font-black tracking-[0.2em] text-white/30 uppercase label-glow text-center md:text-left">
               <span class="tech-bracket animate-flicker">[</span>
               GENERATE_YOUR_OWN 
               <span class="tech-bracket animate-flicker">]</span>
             </div>
             <a href="https://zap.0xumbralabs.xyz" target="_blank"
-               class="group flex items-center justify-center md:justify-start gap-2 text-[10px] font-orbitron font-medium tracking-[0.25em] text-white/50 hover:text-primary transition-all duration-300 uppercase">
-              <span class="text-primary/40 group-hover:text-primary">&gt;&gt;</span>
+               class="group flex items-center justify-center md:justify-start gap-2 text-[10px] font-orbitron font-medium tracking-[0.25em] text-white/40 hover:text-primary transition-all duration-300 uppercase mt-2">
+              <span class="text-primary/30 group-hover:text-primary">&gt;&gt;</span>
               <span>ZAP.0XUMBRALABS.XYZ</span>
             </a>
-            <div class="flex items-center justify-center md:justify-start gap-2 text-[8px] font-inter font-bold tracking-[0.15em] text-white/25 uppercase mt-8 whitespace-nowrap">
+            <!-- Value Props Row: Aligned with REV on left -->
+            <div class="mt-auto flex items-center justify-center md:justify-start gap-2 text-[8px] font-inter font-bold tracking-[0.15em] text-white/20 uppercase whitespace-nowrap pt-4">
               <span>[ NO_SIGNUP ]</span>
-              <span class="text-primary/30">|</span>
+              <span class="text-primary/10">|</span>
               <span>[ NO_TRACKING ]</span>
-              <span class="text-primary/30">|</span>
+              <span class="text-primary/10">|</span>
               <span>[ FREE_FOREVER ]</span>
             </div>
           </div>
           <!-- Right Column: QR (Desktop) -->
           <div class="hidden md:flex flex-col items-center gap-2">
-            <div class="text-[10px] font-inter font-black tracking-[0.2em] text-white uppercase label-glow">
+            <div class="text-[10px] font-inter font-black tracking-[0.2em] text-white/30 uppercase label-glow">
               <span class="tech-bracket animate-flicker">[</span>
               SCAN_TO_CONNECT 
               <span class="tech-bracket animate-flicker">]</span>
             </div>
-            <div class="qr-hologram w-20 h-20">
+            <div class="mt-auto qr-hologram w-20 h-20">
               <%= qr_code_svg(universal_url, size: 10, module_size: 2) %>
             </div>
           </div>
