@@ -155,6 +155,83 @@
     text-shadow: 0 0 40px var(--primary);
   }
 
+  .label-glow {
+    text-shadow: 0 0 20px var(--primary);
+    color: var(--primary);
+    transition: all 0.3s ease;
+  }
+
+  .label-glow:hover {
+    text-shadow: 0 0 25px var(--primary);
+    color: var(--primary);
+    letter-spacing: 0.25em;
+  }
+
+  .tech-bracket {
+    color: var(--primary);
+    text-shadow: 0 0 10px var(--primary);
+    font-weight: 600;
+    margin: 0 4px;
+    transition: all 0.3s ease;
+  }
+
+  .tech-bracket:hover {
+    text-shadow: 0 0 15px var(--primary);
+    opacity: 1;
+  }
+
+  /* Glitch flicker effect for brackets */
+  @keyframes bracket-flicker {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; text-shadow: 0 0 12px var(--primary); }
+  }
+
+  .animate-flicker {
+    animation: bracket-flicker 2s infinite;
+  }
+
+  /* Scanning line effect for labels */
+  .label-glow::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    opacity: 0.05;
+    background-size: 200% 100%;
+    animation: scan-text 4s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes scan-text {
+    0% { background-position: -100% 0; }
+    100% { background-position: 100% 0; }
+  }
+
+  .label-glow:hover {
+    text-shadow: 0 0 15px var(--primary);
+    color: var(--primary) !important;
+    letter-spacing: 0.25em;
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .tech-bracket {
+    color: var(--primary);
+    opacity: 0.8;
+    font-weight: 900;
+    margin: 0 2px;
+    filter: drop-shadow(0 0 5px var(--primary));
+  }
+
+  /* Glitch flicker effect for brackets */
+  @keyframes bracket-flicker {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; text-shadow: 0 0 8px var(--primary); }
+  }
+
+  .animate-flicker {
+    animation: bracket-flicker 3s infinite;
+  }
+
   /* Hexagon Avatar */
   .hex-avatar {
     clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
@@ -396,7 +473,7 @@
         </div>
       </div>
       <!-- Footer-ish branding in left pane -->
-      <div class="mt-auto pt-8 w-full border-t border-white/5 flex flex-col gap-2">
+      <div class="mt-auto pt-8 w-full border-t border-white/5 flex flex-col gap-2 items-center justify-between">
         <div class="flex justify-between items-center">
           <span class="text-[9px] font-bold font-inter text-white/20 tracking-widest uppercase">Protocol: Nostr</span>
           <span class="text-[9px] font-bold font-inter text-white/20 tracking-widest uppercase">Rev: 2.0.4</span>
@@ -406,7 +483,7 @@
     <!-- ========== RIGHT PANE: DATA ========== -->
     <div class="data-pane flex-1 flex flex-col p-8 relative z-10">
       <!-- Top Header -->
-      <div class="flex justify-between items-end mb-8">
+      <div class="flex justify-between items-start mb-8 pt-1">
         <div class="flex flex-col">
           <span class="text-[10px] font-inter font-black text-white/30 tracking-[0.3em] uppercase mb-[1px]">Session Data</span>
           <div class="h-1 w-12 bg-primary"></div>
@@ -452,34 +529,51 @@
         </div>
       </div>
       <!-- Footer: Network Uplink Status & QR -->
-      <div class="mt-auto border-t border-white/10 pt-8 flex justify-between items-end gap-6">
-        <!-- Left: Primary CTA Only -->
-        <div class="flex flex-col gap-2 flex-1 min-w-0">
-          <!-- Uplink Source Label -->
-          <div class="flex items-center gap-2 text-[8px] font-inter font-bold tracking-[0.2em] text-primary/60 uppercase">
-            <span>[ UPLINK_SOURCE ]</span>
-          </div>
-          <!-- Primary CTA -->
-          <a href="https://zap.0xumbralabs.xyz" target="_blank" class="group flex items-center gap-2 text-[10px] font-orbitron font-medium tracking-[0.3em] text-white/50 hover:text-primary transition-all duration-500 uppercase">
-            <span class="text-primary/40 group-hover:text-primary transition-colors">&gt;&gt;</span>
-            <span>ACCESS: ZAP.0XUMBRALABS.XYZ</span>
-          </a>
-          <!-- Value Props -->
-          <div class="flex items-center gap-3 text-[8px] font-inter font-bold tracking-[0.25em] text-white/25 uppercase">
-            <span>[ NO_SIGNUP ]</span>
-            <span>•</span>
-            <span>[ NO_TRACKING ]</span>
-            <span>•</span>
-            <span>[ FREE_FOREVER ]</span>
+      <div class="mt-auto border-t border-white/10 pt-8">
+        <!-- Mobile: QR First (Stack) -->
+        <div class="md:hidden flex flex-col items-center gap-4 mb-8">
+          <div class="flex flex-col items-center gap-2">
+            <div class="text-[10px] font-inter font-black tracking-[0.2em] text-white uppercase label-glow">
+              <span class="tech-bracket animate-flicker">[</span>
+              SCAN_TO_CONNECT 
+              <span class="tech-bracket animate-flicker">]</span>
+            </div>
+            <div class="qr-hologram w-20 h-20">
+              <%= qr_code_svg(universal_url, size: 10, module_size: 2) %>
+            </div>
           </div>
         </div>
-        <!-- Right: QR Code -->
-        <div class="flex flex-col items-center gap-2">
-          <div class="flex items-center gap-2 text-[8px] font-inter font-bold tracking-[0.2em] text-primary/60 uppercase">
-            <span>[ SCAN_TO_SYNC_UPLINK ]</span>
+        <div class="flex flex-col md:flex-row md:justify-between md:items-end gap-6">
+          <!-- Left Column: Access Details -->
+          <div class="flex flex-col gap-1.5 flex-1 min-w-0">
+            <div class="text-[10px] font-inter font-black tracking-[0.2em] text-white uppercase label-glow text-center md:text-left">
+              <span class="tech-bracket animate-flicker">[</span>
+              GENERATE_YOUR_OWN 
+              <span class="tech-bracket animate-flicker">]</span>
+            </div>
+            <a href="https://zap.0xumbralabs.xyz" target="_blank"
+               class="group flex items-center justify-center md:justify-start gap-2 text-[10px] font-orbitron font-medium tracking-[0.25em] text-white/50 hover:text-primary transition-all duration-300 uppercase">
+              <span class="text-primary/40 group-hover:text-primary">&gt;&gt;</span>
+              <span>ZAP.0XUMBRALABS.XYZ</span>
+            </a>
+            <div class="flex items-center justify-center md:justify-start gap-2 text-[8px] font-inter font-bold tracking-[0.15em] text-white/25 uppercase mt-8 whitespace-nowrap">
+              <span>[ NO_SIGNUP ]</span>
+              <span class="text-primary/30">|</span>
+              <span>[ NO_TRACKING ]</span>
+              <span class="text-primary/30">|</span>
+              <span>[ FREE_FOREVER ]</span>
+            </div>
           </div>
-          <div class="qr-hologram shrink-0 w-20 h-20 flex items-center justify-center">
-            <%= qr_code_svg(universal_url, size: 10, module_size: 2) %>
+          <!-- Right Column: QR (Desktop) -->
+          <div class="hidden md:flex flex-col items-center gap-2">
+            <div class="text-[10px] font-inter font-black tracking-[0.2em] text-white uppercase label-glow">
+              <span class="tech-bracket animate-flicker">[</span>
+              SCAN_TO_CONNECT 
+              <span class="tech-bracket animate-flicker">]</span>
+            </div>
+            <div class="qr-hologram w-20 h-20">
+              <%= qr_code_svg(universal_url, size: 10, module_size: 2) %>
+            </div>
           </div>
         </div>
       </div>
@@ -487,44 +581,66 @@
   </div>
 </div>
 <!-- END: DATA-SLATE CARD -->
-<!-- ========== TACTICAL CONTROL DECK (Screenshot Excluded) ========== -->
-<div class="w-full max-w-[900px] mt-8 flex flex-col gap-6" data-screenshot-exclude>
-  <div class="control-deck">
-    <!-- Download Control -->
-    <div id="image_generation_<%= @npub %>">
+<!-- ========== TACTICAL CONTROL DECK (Floating Dock, Screenshot Excluded) ========== -->
+<div class="w-full max-w-[440px] md:max-w-[900px] mt-0" data-screenshot-exclude>
+  <!-- Dock Container -->
+  <div class="flex items-center justify-center gap-3 md:gap-4 py-3 px-4
+              bg-black/40 backdrop-blur-md
+              border border-white/10 border-t-0
+              shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+    <!-- Download Button -->
+    <div id="image_generation_<%= @npub %>" class="m-0">
       <%= form_with url: capture_zap_path(@npub), method: :post, data: { turbo_stream: true } do %>
         <%= hidden_field_tag :total_sats, @total_sats %>
         <%= hidden_field_tag :recent_zaps, @recent_zaps.to_json %>
         <%= hidden_field_tag :theme, @theme %>
-        <button type="submit" class="control-button group">
-          <svg class="w-5 h-5 text-primary group-hover:text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <button type="submit"
+                class="group flex items-center gap-2 px-3 md:px-4 py-2
+                       text-xs md:text-sm font-inter font-semibold tracking-wider
+                       text-white/70 hover:text-black
+                       bg-white/5 hover:bg-primary
+                       border border-white/15 hover:border-primary
+                       rounded-md transition-all duration-200
+                       hover:shadow-[0_0_15px_var(--accent)]">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003 3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
           </svg>
-          <span>Download Card</span>
+          <span class="hidden md:inline">DOWNLOAD</span>
         </button>
       <% end %>
     </div>
-    <!-- Share Control -->
-    <button onclick="copyLiveLink()" class="control-button group" id="copy-link-btn">
-      <svg class="w-5 h-5 text-primary group-hover:text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+    <!-- Share Button -->
+    <button onclick="copyLiveLink()" id="copy-link-btn"
+            class="group flex items-center gap-2 px-3 md:px-4 py-2
+                   text-xs md:text-sm font-inter font-semibold tracking-wider
+                   text-white/70 hover:text-black
+                   bg-white/5 hover:bg-primary
+                   border border-white/15 hover:border-primary
+                   rounded-md transition-all duration-200
+                   hover:shadow-[0_0_15px_var(--accent)]">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
       </svg>
-      <span class="control-button-label">Copy Link</span>
+      <span class="control-button-label hidden md:inline">SHARE</span>
     </button>
-    <!-- Reset Control -->
-    <%= link_to root_path, class: "control-button group" do %>
-      <svg class="w-5 h-5 text-primary group-hover:text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+    <!-- Reset Button -->
+    <%= link_to root_path,
+        class: "group flex items-center gap-2 px-3 md:px-4 py-2
+               text-xs md:text-sm font-inter font-semibold tracking-wider
+               text-white/70 hover:text-black
+               bg-white/5 hover:bg-primary
+               border border-white/15 hover:border-primary
+               rounded-md transition-all duration-200
+               hover:shadow-[0_0_15px_var(--accent)]" do %>
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
       </svg>
-      <span>New Scan</span>
+      <span class="hidden md:inline">RESET</span>
     <% end %>
   </div>
-  <!-- ========== FOOTER INFO ========== -->
-  <div class="text-center opacity-30">
-    <p class="font-inter text-[8px] font-bold tracking-[0.4em] uppercase text-white/80">
-      Decentralized Identity • No Tracking • Built on Nostr Protocol
-    </p>
-  </div>
+</div>
+<!-- ========== FOOTER INFO (Outside Card & Dock) ========== -->
+<div class="w-full max-w-[440px] md:max-w-[900px] mt-8 flex flex-col gap-6">
 </div>
 </div>
 <script>
@@ -540,19 +656,11 @@
     span.innerText = "COPIED!";
     span.style.color = "var(--primary)";
     btn.style.borderColor = "var(--primary)";
-    if(dot) {
-      dot.style.opacity = "1";
-      dot.style.boxShadow = "0 0 8px var(--primary)";
-    }
 
     setTimeout(() => {
       span.innerText = originalText;
       span.style.color = "";
       btn.style.borderColor = "";
-      if(dot) {
-        dot.style.opacity = "0.4";
-        dot.style.boxShadow = "";
-      }
     }, 2000);
   }
 </script>
