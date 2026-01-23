@@ -21,132 +21,21 @@ module NostrService
     end
 
     def call
+      puts "[DEBUG] ZapFetcher#call for #{@npub} (hex: #{@hex_key})"
       return error_response("Invalid npub format") unless @hex_key
 
       profile = NostrProfile.find_by(pubkey: @hex_key)
       
+      # Force refresh if missing critical data or all-time stats are missing
       needs_update = profile.nil? || 
                      profile.stale? || 
                      profile.name.blank? || 
                      profile.total_sats_cache.to_i <= 0
                      
       if !needs_update
+        puts "[DEBUG] Returning cached profile from DB. Total Sats: #{profile.total_sats_cache}"
         return build_response_from_db(profile)
       end
-
-      @fetched_data = {
-        total_sats: 0,
-        zap_count: 0,
-        recent_zaps: [],
-        profile: {},
-        stats_found: false,
-        profile_found: false
-      }
-
-      run_fetch_loop
-      save_to_db
-
-      final_profile = NostrProfile.find_by(pubkey: @hex_key)
-      build_final_response(final_profile)
-    end
-
-    private
-
-    def run_fetch_loop
-      EM.run do
-        ws_stats = build_client(PRIMAL_STATS_RELAY)
-        ws_stats.on :open do
-          ws_stats.send(["REQ", "stats_sub", { cache: ["user_profile", { pubkey: @hex_key }] }].to_json)
-        end
-
-        ws_stats.on :message do |event|
-          msg = JSON.parse(event.data) rescue nil
-          if msg && msg[0] == "EVENT"
-            if msg[2]["kind"] == 10000105
-              process_stats_event(msg[2])
-            elsif msg[2]["kind"] == 0
-              process_profile_event(msg[2])
-            end
-          end
-        end
-
-        target_relay = GENERAL_RELAYS.sample
-        ws_gen = build_client(target_relay)
-        ws_gen.on :open do
-          ws_gen.send(["REQ", "g_prof", { "authors": [@hex_key], "kinds": [0], "limit": 1 }].to_json)
-          ws_gen.send(["REQ", "g_zaps", { "#p": [@hex_key], "kinds": [9735], "limit": 50 }].to_json)
-        end
-
-        ws_gen.on :message do |event|
-          msg = JSON.parse(event.data) rescue nil
-          if msg && msg[0] == "EVENT"
-            case msg[2]["kind"]
-            when 0 then process_profile_event(msg[2])
-            when 9735 then process_zap_event(msg[2])
-            end
-          end
-        end
-
-        EM.add_timer(TIMEOUT) do
-          ws_stats.close rescue nil
-          ws_gen.close rescue nil
-          EM.stop
-        end
-      end
-    rescue
-    end
-
-    def build_client(url)
-      options = { tls: { verify_peer: false } }
-      proxy_url = ENV['http_proxy'] || ENV['HTTP_PROXY'] || ENV['all_proxy']
-      if proxy_url
-        uri = URI.parse(proxy_url)
-        options[:proxy] = {
-          origin: proxy_url,
-          headers: { "User-Agent" => "Mozilla/5.0 (NostrClient)" }
-        }
-      end
-      Faye::WebSocket::Client.new(url, [], options)
-    end
-
-    def process_stats_event(ev)
-      begin
-        content = JSON.parse(ev["content"])
-        total_sats = 0
-        total_count = 0
-        
-        if content["zaps_received"].is_a?(Hash)
-          total_sats = (content.dig("zaps_received", "msats") || 0).to_i / 1000
-          total_count = (content.dig("zaps_received", "count") || 0).to_i
-        elsif content["total_satszapped"]
-          total_sats = content["total_satszapped"].to_i
-          total_count = content["total_zap_count"].to_i
-        elsif content["sats_zapped"] || content["satszapped"]
-          total_sats = (content["sats_zapped"] || content["satszapped"]).to_i
-          total_count = (content["zap_count"] || content["zaps_received"] || 0).to_i
-        end
-        
-        @fetched_data[:total_sats] = total_sats
-        @fetched_data[:zap_count] = total_count
-        @fetched_data[:stats_found] = true
-      rescue
-      end
-    end
-
-    def process_profile_event(ev)
-      begin
-        content = JSON.parse(ev["content"])
-        @fetched_data[:profile] = {
-          name: content["name"] || content["display_name"],
-          picture: content["picture"],
-          about: content["about"],
-          lud16: content["lud16"],
-          nip05: content["nip05"]
-        }
-        @fetched_data[:profile_found] = true
-      rescue
-      end
-    end
 
       puts "[DEBUG] Fetching fresh data via WebSocket..."
       
