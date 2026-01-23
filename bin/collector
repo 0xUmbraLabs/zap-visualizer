@@ -1,0 +1,135 @@
+#!/usr/bin/env ruby
+ENV["RAILS_ENV"] ||= "development"
+require_relative "../config/environment"
+require 'uri'
+
+# === FORCE MONKEY PATCH FOR PROXY SUPPORT ===
+# This ensures that patch is applied even if initializers didn't run as expected
+module Nostr
+  class Client
+    private
+    def build_websocket_client(relay_url)
+      proxy_url = ENV['http_proxy'] || ENV['HTTP_PROXY'] || ENV['https_proxy'] || ENV['HTTPS_PROXY'] || ENV['all_proxy'] || ENV['ALL_PROXY']
+
+      if proxy_url
+        puts "[DEBUG] Using proxy: #{proxy_url}"
+        options = {
+          tls: { verify_peer: false },
+          proxy: {
+            origin: proxy_url,
+            tls: { verify_peer: false },
+            headers: {}
+          }
+        }
+      else
+        puts "[DEBUG] No proxy found in environment, connecting directly"
+        options = { tls: { verify_peer: false } }
+      end
+
+      Faye::WebSocket::Client.new(relay_url, [], options)
+    end
+  end
+end
+# ============================================
+
+$stdout.sync = true
+
+def log(msg)
+  puts "[#{Time.now.strftime('%Y-%m-%d %H:%M:%S')}] #{msg}"
+end
+
+log "🚀 Starting Nostr Collector (Multi-Relay Mode)..."
+
+# Start with just one relay for testing - expand once proxy is working
+RELAYS = [
+  "wss://nos.lol",
+]
+
+def process_zap(event_data)
+  return unless event_data["kind"] == 9735
+
+  tags = event_data["tags"] || []
+  amount_tag = tags.find { |t| t[0] == "amount" }
+  amount_sats = (amount_tag ? amount_tag[1].to_i : 0) / 1000
+  return if amount_sats <= 0
+
+  receiver_tag = tags.find { |t| t[0] == "p" }
+  receiver = receiver_tag ? receiver_tag[1] : nil
+  return unless receiver
+
+  sender = event_data["pubkey"]
+  message = nil
+  description_tag = tags.find { |t| t[0] == "description" }
+  if description_tag && description_tag[1]
+    begin
+      zap_request = JSON.parse(description_tag[1])
+      sender = zap_request["pubkey"] || sender
+      message = zap_request["content"]
+    rescue
+    end
+  end
+
+  Zap.find_or_create_by!(event_id: event_data["id"]) do |z|
+    z.amount_sats = amount_sats
+    z.sender_pubkey = sender
+    z.receiver_pubkey = receiver
+    z.message = message
+    z.zapped_at = Time.at(event_data["created_at"])
+    log "⚡ [NEW ZAP] #{amount_sats} sats -> #{receiver[0..8]}"
+  end
+rescue => e
+  log "❌ Error processing zap: #{e.message}"
+end
+
+def connect_to_relay(url)
+  loop do
+    log "📡 Connecting to #{url}..."
+
+    begin
+      client = Nostr::Client.new
+      relay = Nostr::Relay.new(url: url, name: url)
+
+      client.on(:open) do
+        log "✅ Connected to #{url}"
+        log "📤 Requesting recent zaps (past 24h)..."
+        # Request past 24 hours of zaps
+        since = (Time.now - 24.hours).to_i
+        client.request(["REQ", "global_#{url.hash}", { kinds: [9735], since: since, limit: 100 }])
+      end
+
+      client.on(:message) do |msg|
+        puts "[DEBUG] Received message: #{msg.inspect[0..200]}"
+        if msg.is_a?(Array) && msg[0] == "EVENT"
+          puts "[DEBUG] EVENT kind: #{msg[2]['kind']}"
+          process_zap(msg[2])
+        end
+      end
+
+      client.on(:close) do |code, reason|
+        log "❌ Connection closed: #{url} (code: #{code}, reason: #{reason || 'none'})"
+      end
+
+      client.on(:error) do |err|
+        log "⚠️ Error on #{url}: #{err}"
+      end
+
+      client.connect(relay)
+    rescue => e
+      log "💥 Error for #{url}: #{e.message}"
+      log e.backtrace.first(3).join("\n") if e.backtrace
+    end
+
+    log "⏳ Retrying #{url} in 60s..."
+    sleep 60
+  end
+end
+
+# Start all relay connections in separate threads
+threads = RELAYS.map do |url|
+  Thread.new { connect_to_relay(url) }
+end
+
+log "Started #{threads.size} relay threads..."
+
+# Keep the main process alive forever
+threads.each(&:join)

@@ -1,0 +1,69 @@
+#!/usr/bin/env ruby
+require 'bundler/setup'
+require 'faye/websocket'
+require 'eventmachine'
+require 'uri'
+
+# 1. Detect Proxy
+proxy_url = ENV['http_proxy'] || ENV['HTTP_PROXY'] || ENV['all_proxy'] || ENV['ALL_PROXY']
+puts "🔍 Environment Proxy: #{proxy_url || 'NONE'}"
+
+unless proxy_url
+  puts "⚠️  No proxy detected in environment variables!"
+  exit 1
+end
+
+uri = URI.parse(proxy_url)
+proxy_origin = "#{uri.host}:#{uri.port}"
+proxy_full = { origin: proxy_url }
+
+puts "🎯 Target: wss://relay.damus.io (Standard Relay)"
+
+EM.run {
+  puts "\n--- Attempt 1: Using 'origin' format (Standard faye-websocket) ---"
+  puts "    Proxy Config: #{proxy_full}"
+  
+  # Standard headers to look like a browser/normal client
+  headers = { 'User-Agent' => 'Ruby/EventMachine' }
+  
+  ws = Faye::WebSocket::Client.new('wss://relay.damus.io', [], {
+    proxy: proxy_full,
+    tls: { verify_peer: false }, # Ignore self-signed proxy certs if any
+    headers: headers
+  })
+
+  ws.on :open do |event|
+    puts "✅ [Attempt 1] CONNECTED!"
+    ws.close
+  end
+
+  ws.on :error do |event|
+    puts "❌ [Attempt 1] Error: #{event.message}"
+  end
+
+  ws.on :close do |event|
+    puts "⚠️ [Attempt 1] Closed: #{event.code} #{event.reason}"
+    
+    # Try Attempt 2
+    puts "\n--- Attempt 2: Using 'host/port' format (Alternative) ---"
+    
+    ws2 = Faye::WebSocket::Client.new('wss://relay.damus.io', [], {
+      proxy: { host: uri.host, port: uri.port }, # Old EM style
+      tls: { verify_peer: false }
+    })
+    
+    ws2.on :open do 
+      puts "✅ [Attempt 2] CONNECTED!"
+      EM.stop
+    end
+    
+    ws2.on :error do |e| 
+      puts "❌ [Attempt 2] Error: #{e.message}" 
+    end
+    
+    ws2.on :close do |e| 
+      puts "⚠️ [Attempt 2] Closed: #{e.code} #{e.reason}"
+      EM.stop
+    end
+  end
+}

@@ -436,12 +436,12 @@
     <!-- ========== RIGHT PANE: DATA ========== -->
     <div class="data-pane flex-1 flex flex-col p-8 relative z-10">
       <!-- Top Header -->
-      <div class="flex justify-between items-start mb-8 pt-1">
+      <div class="flex justify-between items-center mb-8 pt-1">
         <div class="flex flex-col">
-          <span class="text-[10px] font-inter font-black text-white/30 tracking-[0.3em] uppercase mb-[1px]">Session Data</span>
-          <div class="h-1 w-12 bg-primary"></div>
+          <span class="text-[10px] font-inter font-black text-white/30 tracking-[0.3em] uppercase leading-none">Session Data</span>
+          <div class="h-1 w-12 bg-primary mt-1.5 opacity-80"></div>
         </div>
-        <div class="text-[12px] font-mono text-white/40 bg-black/40 px-3 py-1 rounded border border-white/5 flex gap-4">
+        <div class="text-[12px] font-mono text-white/40 bg-black/40 px-3 py-1.5 rounded border border-white/5 flex gap-4 items-center leading-none">
           <span>TIME: <%= Time.now.strftime("%H:%M") %></span>
           <span class="text-primary/60 border-l border-white/10 pl-4">BLK: 826,<%= rand(100..999) %></span>
         </div>

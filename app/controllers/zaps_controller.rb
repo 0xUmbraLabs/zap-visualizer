@@ -18,18 +18,14 @@ class ZapsController < ApplicationController
   def show
     @npub = params[:npub]
     @theme = params[:theme] || "matrix"
-
     @theme_colors = THEME_COLORS[@theme] || THEME_COLORS["matrix"]
 
     respond_to do |format|
       format.html do
+        # Use our refined fetcher which uses the DB and handles staleness
         result = NostrService::ZapFetcher.new(@npub).call
 
         if result[:error]
-          puts "\n\n🔴 [DEBUG] ZAP FETCH ERROR:"
-          puts result[:error]
-          puts "=================================================\n\n"
-
           flash[:alert] = result[:error]
           redirect_to root_path
         else
@@ -37,11 +33,7 @@ class ZapsController < ApplicationController
           @total_sats = result[:total_sats]
           @stats_data = { total_sats: @total_sats, recent_zaps: @recent_zaps }
           @profile = result[:profile] || {}
-          @relay_latency = result[:relay_latency]
           @relay_url = result[:relay_url]
-
-          # Update QR URL to use njump for universal compatibility
-          @qr_url = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=#{CGI.escape("https://njump.me/#{@npub}")}&color=#{@theme_colors[:primary].gsub('#', '')}&bgcolor=transparent&format=svg"
 
           # Proactively trigger image generation for social previews
           GenerateImageJob.perform_later(@npub, @stats_data, @theme)
@@ -52,14 +44,13 @@ class ZapsController < ApplicationController
         filepath = Rails.root.join("public", "downloads", "#{@npub}_#{@theme}.png")
 
         unless File.exist?(filepath)
-          # Trigger generation if not found
+          # Trigger generation if not found (sync for the PNG request)
           ImageGenerator.generate_screenshot(@npub, theme: @theme)
         end
 
         if File.exist?(filepath)
           send_file filepath, type: "image/png", disposition: "inline"
         else
-          # Fallback to a default image if generation fails
           render plain: "Image not found", status: :not_found
         end
       end
@@ -78,7 +69,7 @@ class ZapsController < ApplicationController
   end
 
   def capture
-    npub = params[:npub]
+    @npub = params[:npub]
     total_sats = params[:total_sats].to_i
     recent_zaps = JSON.parse(params[:recent_zaps] || "[]")
     theme = params[:theme] || "matrix"
@@ -88,17 +79,17 @@ class ZapsController < ApplicationController
       recent_zaps: recent_zaps
     }
 
-    GenerateImageJob.perform_later(npub, stats_data, theme)
+    GenerateImageJob.perform_later(@npub, stats_data, theme)
 
     respond_to do |format|
       format.turbo_stream do
         render turbo_stream: turbo_stream.replace(
-          "image_generation_#{npub}",
+          "image_generation_#{@npub}",
           partial: "zaps/generating_spinner",
-          locals: { npub: npub }
+          locals: { npub: @npub }
         )
       end
-      format.html { redirect_to zap_path(npub, theme: theme) }
+      format.html { redirect_to zap_path(@npub, theme: theme) }
     end
   end
 end

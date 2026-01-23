@@ -2,164 +2,267 @@ require "bech32"
 require "net/http"
 require "json"
 require "ostruct"
+require "uri"
+
+# === FORCE MONKEY PATCH FOR PROXY SUPPORT ===
+module Nostr
+  class Client
+    private
+    def build_websocket_client(relay_url)
+      options = { tls: { verify_peer: false } }
+      proxy_url = ENV['http_proxy'] || ENV['HTTP_PROXY'] || ENV['https_proxy'] || ENV['HTTPS_PROXY'] || ENV['all_proxy'] || ENV['ALL_PROXY']
+
+        if proxy_url
+        uri = URI.parse(proxy_url)
+        options[:proxy] = {
+          origin: proxy_url,
+          headers: { 
+            "User-Agent" => "Ruby/NostrClient",
+            "Proxy-Connection" => "keep-alive" 
+          }
+        }
+        puts "[DEBUG] Proxy configured: #{proxy_url} for #{relay_url}"
+      else
+        puts "[DEBUG] No proxy found in environment"
+      end
+
+      Faye::WebSocket::Client.new(relay_url, [], options)
+    end
+  end
+end
+# ============================================
 
 module NostrService
   class ZapFetcher
-    RELAY_URL = "wss://relay.primal.net"
+    RELAYS = [
+      "wss://nos.lol",
+      "wss://relay.damus.io",
+      "wss://relay.primal.net",
+      "wss://nostr.mom",
+      "wss://relay.snort.social",
+      "wss://nostr.wine",
+      "wss://relay.rossabrams.com",
+      "wss://offchain.pub",
+      "wss://purplepag.es",
+      "wss://relay.current.fyi"
+    ].freeze
+
     TIMEOUT = 5
 
     def initialize(npub)
       @npub = npub
-      @total_sats = 0
-      @recent_zaps = []
-      @profile = {}
+      @hex_key = decode_npub_to_hex(npub)
     end
 
     def call
-      if Rails.env.development? && ENV["MOCK_NOSTR"] == "true"
-        return mock_data
+      puts "[DEBUG] ZapFetcher#call for #{@npub} (hex: #{@hex_key})"
+      return error_response("Invalid npub format") unless @hex_key
+
+      profile = NostrProfile.find_by(pubkey: @hex_key)
+      # If profile missing, stale, or incomplete (no name), try to fetch
+      if profile.nil? || profile.stale? || profile.name.blank?
+        puts "[DEBUG] Profile needs update. Attempting fetch..."
+        fetch_from_relays
       end
 
-      hex_key = decode_npub_to_hex(@npub)
-      return error_response("Invalid npub format") unless hex_key
+      # Reload from DB
+      db_profile = NostrProfile.find_by(pubkey: @hex_key)
+      return error_response("Profile not found. Collector could not reach relays.") unless db_profile
 
-      # 1. Meaningful Data: Fetch "All Time" total stats from nostr.band
-      @total_sats = fetch_stats_from_api(hex_key)
+      zaps = Zap.for_receiver(@hex_key).take(10)
+      total_sats = db_profile.total_sats_cache.to_i > 0 ? db_profile.total_sats_cache : Zap.total_sats_for(@hex_key)
 
-      begin
-        client = Nostr::Client.new
-        relay = Nostr::Relay.new(url: RELAY_URL, name: "Primary")
-
-        start_time = Time.now
-        client.on(:open) do
-          @relay_latency = ((Time.now - start_time) * 1000).round
-          # 3. Method: filters: Update to fetch Kind 0 and Kind 9735 (tag #p)
-          client.request([ "REQ", subscription_id, *filters(hex_key) ])
-        end
-
-        client.on(:message) do |msg|
-          if msg.is_a?(Array) && msg[0] == "EVENT"
-            process_event(msg[2])
-          end
-        end
-
-        thread = Thread.new do
-          begin
-            client.connect(relay)
-          rescue => e
-            Rails.logger.error "❌ Connection Error: #{e.message}"
-          end
-        end
-
-        sleep(TIMEOUT)
-        thread.kill
-
-        # 5. Output Structure: Return total_sats, recent_zaps, and profile
-        {
-          total_sats: @total_sats,
-          recent_zaps: @recent_zaps.sort_by { |z| z[:created_at] }.reverse.take(10),
-          profile: @profile,
-          relay_latency: @relay_latency,
-          relay_url: RELAY_URL
-        }
-      rescue => e
-        Rails.logger.error("ZapFetch Error: #{e.message}")
-        error_response("Debug Error: #{e.message}")
-      end
+      {
+        total_sats: total_sats,
+        recent_zaps: zaps.map { |z|
+          { id: z.event_id, amount_sats: z.amount_sats, sender: z.sender_pubkey, created_at: z.zapped_at, message: z.message }
+        },
+        profile: {
+          name: db_profile.name || "Unknown Nostrich",
+          picture: db_profile.picture,
+          about: db_profile.about,
+          lud16: db_profile.lud16,
+          nip05: db_profile.nip05
+        },
+        relay_url: RELAYS.first,
+        source: "REAL"
+      }
     end
 
-    # Maintain backward compatibility for existing controller calls
     alias_method :fetch, :call
 
     private
 
-    def measure_latency(client)
-      start_time = Time.now
-      client.on(:open) do
-        @relay_latency = ((Time.now - start_time) * 1000).round
+    def fetch_from_relays
+      # 1. Fetch total stats from nostr.band API (HTTP is more reliable)
+      all_time_total = fetch_total_stats_api(@hex_key)
+      
+      # 2. Try WebSocket relays sequentially without threads to avoid complexity
+      got_profile = false
+      RELAYS.take(2).each do |url|
+        if fetch_from_single_relay(url)
+          got_profile = true
+          break
+        end
+      end
+
+      # 3. Finalize profile state
+      profile = NostrProfile.find_or_initialize_by(pubkey: @hex_key)
+      profile.last_fetched_at = Time.now
+      profile.total_sats_cache = all_time_total if all_time_total > 0
+      profile.save!
+    end
+
+    def fetch_from_single_relay(url)
+      puts "[DEBUG] Connecting to: #{url}"
+      success = false
+      
+      # We need to run this in a thread to manage the EventMachine reactor
+      t = Thread.new do
+        if !EM.reactor_running?
+          EM.run do
+            connect_and_listen(url) do |result|
+              success = result
+              EM.stop_event_loop
+            end
+            
+            # Safety timeout for the reactor
+            EM.add_timer(TIMEOUT) do
+              puts "[DEBUG] Timeout reached, stopping EM"
+              EM.stop_event_loop
+            end
+          end
+        else
+          # EM is already running (e.g. in another thread/process), just connect
+          connect_and_listen(url) do |result|
+            success = result
+          end
+          sleep(TIMEOUT) # Wait for async callbacks since we can't stop the shared reactor
+        end
+      end
+      
+      t.join
+      success
+    end
+
+    def connect_and_listen(url, &block)
+      # Use raw Faye::WebSocket::Client like the diagnostic script
+      # This bypasses the Nostr gem which seems to be swallowing events
+      options = { tls: { verify_peer: false } }
+      
+      proxy_url = ENV['http_proxy'] || ENV['HTTP_PROXY'] || ENV['https_proxy'] || ENV['HTTPS_PROXY'] || ENV['all_proxy'] || ENV['ALL_PROXY']
+      
+      if proxy_url
+        uri = URI.parse(proxy_url)
+        options[:proxy] = {
+          origin: proxy_url,
+          headers: { 
+            "User-Agent" => "Ruby/ZapVisualizer",
+            "Proxy-Connection" => "keep-alive" 
+          }
+        }
+        puts "[DEBUG] Proxy configured: #{proxy_url} for #{url}"
+      end
+
+      ws = Faye::WebSocket::Client.new(url, [], options)
+      
+      ws.on :open do |event|
+        puts "[DEBUG] ✅ Connected to #{url}"
+        puts "[DEBUG] Requesting profile and zaps for #{@hex_key}..."
+        
+        # Send REQ manually
+        req = ["REQ", subscription_id, *filters(@hex_key)]
+        ws.send(req.to_json)
+      end
+
+      ws.on :message do |event|
+        msg = JSON.parse(event.data) rescue nil
+        puts "[DEBUG] Received message from #{url}: #{msg.inspect[0..200]}"
+        
+        if msg.is_a?(Array) && msg[0] == "EVENT"
+          puts "[DEBUG] EVENT kind: #{msg[2]["kind"]}"
+          process_event(msg[2])
+          block.call(true) if msg[2]["kind"] == 0
+        end
+      end
+      
+      ws.on :close do |event|
+        puts "[DEBUG] Connection closed: #{event.code} #{event.reason}"
+      end
+
+      ws.on :error do |event|
+        puts "[DEBUG] Error: #{event.inspect}"
       end
     end
 
-    # 2. Method: fetch_stats_from_api
-    def fetch_stats_from_api(hex_key)
+    def fetch_total_stats_api(hex_key)
       url = URI("https://api.nostr.band/v0/stats/profile/#{hex_key}")
-      http = Net::HTTP.new(url.host, url.port)
-      http.use_ssl = true
-      http.open_timeout = 3
-      http.read_timeout = 3
-
-      request = Net::HTTP::Get.new(url)
-      response = http.request(request)
-
+      response = Net::HTTP.get_response(url)
       return 0 unless response.is_a?(Net::HTTPSuccess)
 
       data = JSON.parse(response.body)
       msats = data.dig("stats", hex_key, "zaps_received", "msats") || 0
       msats / 1000
-    rescue => e
-      Rails.logger.error "NostrBand API Error: #{e.message}"
+    rescue
       0
     end
 
     def filters(hex_key)
+      since = (Time.now - 7.days).to_i  # Past 7 days
       [
-        { kinds: [ 0 ], authors: [ hex_key ], limit: 1 },
-        { kinds: [ 9735 ], "#p": [ hex_key ], limit: 100 }
+        { kinds: [0], authors: [hex_key], limit: 1 },
+        { kinds: [9735], "#p": [hex_key], since: since, limit: 100 }
       ]
     end
 
-    # 4. Method: process_events
     def process_event(event_data)
-      kind = event_data["kind"]
-      case kind
+      case event_data["kind"]
       when 0
-        parse_profile(event_data)
+        update_profile(event_data)
       when 9735
-        zap_data = extract_zap_data(event_data)
-        @recent_zaps << zap_data if zap_data[:amount_sats] > 0
+        save_zap(event_data)
       end
     end
 
-    def parse_profile(event_data)
-      begin
-        content = JSON.parse(event_data["content"])
-        @profile = {
-          name: content["name"] || content["display_name"] || "Nostrich",
-          picture: content["picture"],
-          about: content["about"],
-          lud16: content["lud16"],
-          nip05: content["nip05"]
-        }
-      rescue => e
-        Rails.logger.error "Profile Parse Error: #{e.message}"
-      end
+    def update_profile(event_data)
+      content = JSON.parse(event_data["content"]) rescue {}
+      profile = NostrProfile.find_or_initialize_by(pubkey: @hex_key)
+      profile.assign_attributes(
+        name: content["name"] || content["display_name"],
+        picture: content["picture"],
+        about: content["about"],
+        lud16: content["lud16"],
+        nip05: content["nip05"]
+      )
+      profile.save!
+      puts "[DEBUG] Updated profile for #{@hex_key}: #{profile.name}"
     end
 
-    def extract_zap_data(event_data)
+    def save_zap(event_data)
       tags = event_data["tags"] || []
-
-      # Amount parsing
       amount_tag = tags.find { |t| t[0] == "amount" }
       amount_sats = (amount_tag ? amount_tag[1].to_i : 0) / 1000
+      return if amount_sats <= 0
 
-      # 4. Real Sender Parsing: Extract from NIP-57 description tag
       sender = event_data["pubkey"]
+      message = nil
       description_tag = tags.find { |t| t[0] == "description" }
       if description_tag && description_tag[1]
         begin
           zap_request = JSON.parse(description_tag[1])
-          sender = zap_request["pubkey"]
+          sender = zap_request["pubkey"] || sender
+          message = zap_request["content"]
         rescue
-          # Keep fallback
         end
       end
 
-      {
-        id: event_data["id"],
-        amount_sats: amount_sats,
-        sender: sender,
-        created_at: Time.at(event_data["created_at"])
-      }
+      Zap.find_or_create_by!(event_id: event_data["id"]) do |z|
+        z.amount_sats = amount_sats
+        z.sender_pubkey = sender
+        z.receiver_pubkey = @hex_key
+        z.message = message
+        z.zapped_at = Time.at(event_data["created_at"])
+      end
     end
 
     def decode_npub_to_hex(npub)
@@ -170,10 +273,8 @@ module NostrService
       begin
         hrp, data = Bech32.decode(clean)
         return nil unless hrp == "npub"
-
         Bech32.convert_bits(data, 5, 8, false).pack("C*").unpack1("H*")
-      rescue => e
-        Rails.logger.error("Bech32 Decode Error: #{e.message}")
+      rescue
         nil
       end
     end
@@ -184,23 +285,6 @@ module NostrService
 
     def error_response(msg)
       { total_sats: 0, recent_zaps: [], profile: {}, error: msg }
-    end
-
-    def mock_data
-      {
-        total_sats: 2450800,
-        recent_zaps: Array.new(10) { |i|
-          { id: i.to_s, amount_sats: rand(1000..100000), sender: "npub1mock#{i}", created_at: Time.now - i * 3600 }
-        },
-        profile: {
-          name: "CyberUser_99",
-          picture: "https://robohash.org/umbra.png?set=set4",
-          about: "Nothing stops the train. Vires in Numeris.",
-          lud16: "sats@primal.net",
-          nip05: "nadir@zap.0xumbralabs.xyz"
-        },
-        relay_latency: rand(20..150)
-      }
     end
   end
 end

@@ -10,9 +10,23 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 1) do
+ActiveRecord::Schema[7.2].define(version: 2026_01_23_054401) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
+
+  create_table "nostr_profiles", force: :cascade do |t|
+    t.string "pubkey", null: false
+    t.string "name"
+    t.text "about"
+    t.string "picture"
+    t.string "lud16"
+    t.string "nip05"
+    t.datetime "last_fetched_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "total_sats_cache"
+    t.index ["pubkey"], name: "index_nostr_profiles_on_pubkey", unique: true
+  end
 
   create_table "solid_queue_blocked_executions", force: :cascade do |t|
     t.bigint "job_id", null: false
@@ -133,6 +147,21 @@ ActiveRecord::Schema[7.2].define(version: 1) do
     t.index ["expires_at"], name: "index_solid_queue_semaphores_on_expires_at"
     t.index ["key", "value"], name: "index_solid_queue_semaphores_on_key_and_value"
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
+  end
+
+  create_table "zaps", force: :cascade do |t|
+    t.string "event_id", null: false
+    t.bigint "amount_sats", null: false
+    t.string "sender_pubkey", null: false
+    t.string "receiver_pubkey", null: false
+    t.text "message"
+    t.datetime "zapped_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_zaps_on_event_id", unique: true
+    t.index ["receiver_pubkey"], name: "index_zaps_on_receiver_pubkey"
+    t.index ["sender_pubkey"], name: "index_zaps_on_sender_pubkey"
+    t.index ["zapped_at"], name: "index_zaps_on_zapped_at"
   end
 
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
