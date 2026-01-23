@@ -31,7 +31,8 @@ class ZapsController < ApplicationController
         else
           @recent_zaps = result[:recent_zaps]
           @total_sats = result[:total_sats]
-          @stats_data = { total_sats: @total_sats, recent_zaps: @recent_zaps }
+          @zap_count = result[:zap_count] || 0
+          @stats_data = { total_sats: @total_sats, zap_count: @zap_count, recent_zaps: @recent_zaps }
           @profile = result[:profile] || {}
           @relay_url = result[:relay_url]
 

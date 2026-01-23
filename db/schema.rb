@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_01_23_054401) do
+ActiveRecord::Schema[7.2].define(version: 2026_01_23_084210) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -25,6 +25,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_01_23_054401) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "total_sats_cache"
+    t.integer "zap_count_cache"
     t.index ["pubkey"], name: "index_nostr_profiles_on_pubkey", unique: true
   end
 
