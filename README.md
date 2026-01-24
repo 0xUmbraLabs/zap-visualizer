@@ -1,15 +1,15 @@
-# Umbra Zap Visualizer
+# Zap Visualizer
 
-> **Cyberpunk Identity Cards for the Nostr Protocol**
+> **Create Cyberpunk Identity Cards for Your Nostr Profile**
 
-Umbra is a viral tool designed for Nostr users to visualize their Zap statistics in a high-fidelity, cyberpunk-themed identity card. It serves as a "Trojan Horse" for onboarding users to the Umbra ecosystem by providing shareable, visually striking social assets.
+Zap Visualizer is a tool that transforms Nostr users' Zap statistics into visually stunning, cyberpunk-themed identity cards. Perfect for sharing on social media to showcase your participation in the Bitcoin ecosystem.
 
-![Umbra Card Example](https://zap.0xumbralabs.xyz/preview.png)
+![Zap Visualizer Example](https://zap.0xumbralabs.xyz/preview.png)
 
 ## Core Features
 
-- **Nostr Integration**: Fetches real-time profile metadata (Kind 0) and Zap statistics (Kind 9735) via NIP-05 and Nostr relays.
-- **Cyberpunk Aesthetics**: Features a neon-drenched, glitch-art inspired UI with multiple themes (Matrix, Cyberpunk, Oceanic, Inferno, Royal).
+- **Nostr Integration**: Fetches real-time profile metadata (Kind 0) and Zap statistics (Kind 9735) via NIP-05 and Nostr relays
+- **Cyberpunk Aesthetics**: Features neon-drenched, glitch-art inspired UI with multiple themes (Matrix, Cyberpunk, Oceanic, Inferno, Royal)
 - **Identity Cards**: Generates downloadable, high-resolution PNG cards showcasing:
   - Total Sats Received (Impact)
   - Transaction Count (Events)
@@ -17,8 +17,8 @@ Umbra is a viral tool designed for Nostr users to visualize their Zap statistics
   - User Avatar & Bio (or randomized cyberpunk quotes)
   - NIP-05 Verification Address
   - Dynamic QR Code to user's profile
-- **Privacy First**: No user accounts, no tracking, no database persistence of user data.
-- **Tech Stack**: Built with Ruby on Rails 7, TailwindCSS, Hotwire (Turbo/Stimulus), and Puppeteer for headless image generation.
+- **Privacy First**: No user accounts, no tracking, no database persistence of user data
+- **Tech Stack**: Built with Ruby on Rails 7, TailwindCSS, Hotwire (Turbo/Stimulus), and Puppeteer for headless image generation
 
 ## Getting Started
 
@@ -80,8 +80,8 @@ Visit `http://localhost:3000` to start generating cards.
 
 - **Backend**: Ruby on Rails 7.2 (API + HTML)
 - **Frontend**: Hotwire (Turbo Streams for real-time updates) + TailwindCSS
-- **Image Gen**: `Groves` gem wrapping `Puppeteer` to screenshot the card UI.
-- **Job Queue**: `Solid Queue` (DB-backed) for async processing.
+- **Image Generation**: `Grover` gem wrapping `Puppeteer` to screenshot the card UI
+- **Job Queue**: `Solid Queue` (DB-backed) for async processing
 
 ## License
 
