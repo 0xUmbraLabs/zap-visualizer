@@ -1,3 +1,10 @@
-<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg">
-  <rect width="100%" height="100%" fill="red"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bolt-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00ff00"/>
+      <stop offset="100%" style="stop-color:#00cc00"/>
+    </linearGradient>
+  </defs>
+  <path d="M266.8 32.8L138.3 281.2H256l-22.2 158.4 159.9-269.2H256l10.8-137.6z" stroke="url(#bolt-gradient)" stroke-width="12" stroke-linejoin="round" fill="none"/>
+  <path d="M266.8 32.8L138.3 281.2H256l-22.2 158.4 159.9-269.2H256l10.8-137.6z" fill="#00ff00" fill-opacity="0.1"/>
 </svg>
