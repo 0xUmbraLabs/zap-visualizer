@@ -34,6 +34,7 @@ class ZapsController < ApplicationController
           @zap_count = result[:zap_count] || 0
           @stats_data = { total_sats: @total_sats, zap_count: @zap_count, recent_zaps: @recent_zaps }
           @profile = result[:profile] || {}
+          @btc_height = result[:btc_height] || "888888"
           @relay_url = result[:relay_url]
 
           # Proactively trigger image generation for social previews
