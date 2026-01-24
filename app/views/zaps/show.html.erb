@@ -9,8 +9,8 @@
 <% # Universal Nostr Link via njump.me %>
 <% universal_url = "https://njump.me/#{@npub}" %>
 <% # === CALCULATED STATS === %>
-<% zap_count = @recent_zaps.count %>
-<% avg_zap = zap_count > 0 ? (@total_sats / zap_count) : 0 %>
+<% total_count = @zap_count.to_i > 0 ? @zap_count : @recent_zaps.count %>
+<% avg_zap = total_count > 0 ? (@total_sats / total_count) : 0 %>
 <% max_zap = @recent_zaps.map { |z| z[:amount_sats] }.max || 0 %>
 <% first_zap_date = @recent_zaps.last&.dig(:created_at) %>
 <% days_ago = first_zap_date ? ((Time.now - first_zap_date) / 1.day).round : 0 %>
@@ -471,12 +471,12 @@
             </div>
           </div>
           <div class="data-module">
-            <div class="data-module-label">MAX_ZAP</div>
+            <div class="data-module-label">IMPACT_EVENTS</div>
             <div class="flex items-baseline gap-2">
               <span class="text-2xl md:text-3xl stat-value text-white">
-                <%= format_sats(max_zap) %>
+                <%= number_with_delimiter(total_count) %>
               </span>
-              <span class="text-[10px] font-inter font-bold uppercase" style="color: var(--primary); opacity: 0.5;">SATS</span>
+              <span class="text-[10px] font-inter font-bold uppercase" style="color: var(--primary); opacity: 0.5;">TXS</span>
             </div>
           </div>
         </div>

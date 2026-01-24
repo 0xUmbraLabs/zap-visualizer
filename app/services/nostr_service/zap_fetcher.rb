@@ -23,7 +23,7 @@ module NostrService
     end
 
     def call
-      puts "[DEBUG] ZapFetcher#call for #{@npub}"
+      puts "[DEBUG] ZapFetcher#call for #{@npub} (hex: #{@hex_key})"
       return error_response("Invalid npub format") unless @hex_key
 
       profile = NostrProfile.find_by(pubkey: @hex_key)
@@ -52,8 +52,11 @@ module NostrService
       }
 
       run_fetch_loop
+
+      # Save to DB
       save_to_db
 
+      # Reload and Return
       final_profile = NostrProfile.find_by(pubkey: @hex_key)
       build_final_response(final_profile).merge(btc_height: @btc_height)
     end
@@ -61,23 +64,26 @@ module NostrService
     private
 
     def fetch_btc_height
-      # Use a dedicated cache key for real height
-      Rails.cache.fetch("btc_height_prod_v5", expires_in: 5.minutes) do
+      # Use a new cache key to avoid old #888888 results
+      Rails.cache.fetch("btc_height_v_final_1", expires_in: 5.minutes) do
         begin
           uri = URI("https://mempool.space/api/blocks/tip/height")
+          puts "[DEBUG] Fetching BTC height from: #{uri}"
+          
           http = create_http_client(uri)
           request = Net::HTTP::Get.new(uri)
           response = http.request(request)
+          
           if response.code == "200"
             height = response.body.strip
-            puts "[DEBUG] BTC Height SUCCESS: #{height}"
+            puts "[DEBUG] BTC Height Success: #{height}"
             height
           else
-            puts "[DEBUG] BTC Height FAILED: #{response.code}"
+            puts "[DEBUG] BTC Height API Fail: #{response.code}"
             nil
           end
         rescue => e
-          puts "[DEBUG] BTC Height ERROR: #{e.message}"
+          puts "[DEBUG] BTC Height Error: #{e.message}"
           nil
         end
       end
@@ -100,6 +106,7 @@ module NostrService
         ws_stats = build_client(PRIMAL_STATS_RELAY)
         ws_stats.on :open do
           puts "⚡ Connected to Stats: #{PRIMAL_STATS_RELAY}"
+          # Standard Primal Cache Query for User Profile (includes stats)
           ws_stats.send(["REQ", "stats_sub", { cache: ["user_profile", { pubkey: @hex_key }] }].to_json)
         end
 
@@ -162,16 +169,20 @@ module NostrService
         content = JSON.parse(ev["content"])
         puts "[DEBUG] Stats Raw Content: #{content.inspect}"
         
+        # Comprehensive parsing for various stats formats
         total_sats = 0
         total_count = 0
         
         if content["zaps_received"].is_a?(Hash)
+          # Nested style (Nostr.band style)
           total_sats = (content.dig("zaps_received", "msats") || 0).to_i / 1000
           total_count = (content.dig("zaps_received", "count") || 0).to_i
         elsif content["total_satszapped"]
+          # Primal specific format seen in logs
           total_sats = content["total_satszapped"].to_i
           total_count = content["total_zap_count"].to_i
         elsif content["sats_zapped"] || content["satszapped"]
+          # Other flat formats
           total_sats = (content["sats_zapped"] || content["satszapped"]).to_i
           total_count = (content["zap_count"] || content["zaps_received"] || 0).to_i
         end
@@ -277,6 +288,7 @@ module NostrService
       return error_response("Profile not found") unless profile
       zaps = Zap.for_receiver(@hex_key).order(zapped_at: :desc).limit(50)
       
+      # Use cache (honest stats)
       total = profile.total_sats_cache.to_i
       count = profile.zap_count_cache.to_i
 
