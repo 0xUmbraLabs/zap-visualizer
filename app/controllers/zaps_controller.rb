@@ -81,17 +81,14 @@ class ZapsController < ApplicationController
       recent_zaps: recent_zaps
     }
 
-    GenerateImageJob.perform_later(@npub, stats_data, theme)
+    filepath = ImageGenerator.generate_screenshot(@npub, theme: theme)
 
-    respond_to do |format|
-      format.turbo_stream do
-        render turbo_stream: turbo_stream.replace(
-          "image_generation_#{@npub}",
-          partial: "zaps/generating_spinner",
-          locals: { npub: @npub }
-        )
-      end
-      format.html { redirect_to zap_path(@npub, theme: theme) }
+    if File.exist?(filepath)
+      filename = "umbra_zap_#{@npub[0..8]}_#{@theme}.png"
+      send_file filepath, type: "image/png", disposition: "attachment", filename: filename
+    else
+      flash[:alert] = "Failed to generate image"
+      redirect_to zap_path(@npub, theme: theme)
     end
   end
 end

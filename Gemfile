@@ -38,7 +38,6 @@ gem "solid_queue", "~> 1.2.4"
 gem "puppeteer-ruby"
 gem "grover"
 gem "nostr"
-gem "kamal"
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
