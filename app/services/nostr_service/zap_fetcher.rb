@@ -64,25 +64,29 @@ module NostrService
     private
 
     def fetch_btc_height
-      # Use a dedicated cache key for real height
-      Rails.cache.fetch("btc_height_real_v6", expires_in: 5.minutes) do
-        begin
-          uri = URI("https://mempool.space/api/blocks/tip/height")
-          http = create_http_client(uri)
-          request = Net::HTTP::Get.new(uri)
-          response = http.request(request)
-          if response.code == "200"
-            height = response.body.strip
-            puts "[DEBUG] BTC Height SUCCESS: #{height}"
-            height
-          else
-            puts "[DEBUG] BTC Height FAILED: #{response.code}"
-            nil
-          end
-        rescue => e
-          puts "[DEBUG] BTC Height ERROR: #{e.message}"
+      cached = Rails.cache.read("btc_height_real_v6")
+      if cached && cached.to_s.match?(/^\d+$/)
+        puts "[DEBUG] BTC Height from cache: #{cached}"
+        return cached
+      end
+
+      begin
+        uri = URI("https://mempool.space/api/blocks/tip/height")
+        http = create_http_client(uri)
+        request = Net::HTTP::Get.new(uri)
+        response = http.request(request)
+        if response.code == "200"
+          height = response.body.strip
+          puts "[DEBUG] BTC Height API SUCCESS: #{height}"
+          Rails.cache.write("btc_height_real_v6", height, expires_in: 5.minutes)
+          height
+        else
+          puts "[DEBUG] BTC Height API FAILED: #{response.code}"
           nil
         end
+      rescue => e
+        puts "[DEBUG] BTC Height API ERROR: #{e.message}"
+        nil
       end
     end
 

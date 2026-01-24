@@ -1,7 +1,8 @@
 module ApplicationHelper
-  def qr_code_svg(data, size: 10, module_size: 2)
+  def qr_code_svg(data, size: 10, module_size: 2, screenshot: false)
     require "rqrcode"
-    qr = RQRCode::QRCode.new(data, size: size, level: :m)
+    level = screenshot ? :h : :m
+    qr = RQRCode::QRCode.new(data, size: size, level: level)
     svg = qr.as_svg(module_size: module_size, color: "currentColor", background: :transparent, viewbox: true, use_path: true)
     # Clean up attributes for responsiveness
     svg.gsub(/width="[^"]*"/, "").gsub(/height="[^"]*"/, "").html_safe

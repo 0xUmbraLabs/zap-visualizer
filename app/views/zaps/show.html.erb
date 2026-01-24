@@ -15,6 +15,7 @@
 <% first_zap_date = @recent_zaps.last&.dig(:created_at) %>
 <% days_ago = first_zap_date ? ((Time.now - first_zap_date) / 1.day).round : 0 %>
 <%= turbo_stream_from "zap_#{@npub}" %>
+
 <style>
   /* === COMMAND CENTER STYLES === */
   :root {
@@ -330,16 +331,17 @@
   /* Holographic QR */
   .qr-hologram {
     position: relative;
-    background: rgba(0, 0, 0, 0.6);
-    border: 1px solid var(--primary);
-    padding: 6px;
+    background: white;
+    border: 2px solid white;
+    padding: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    filter: drop-shadow(0 0 8px var(--accent));
-    box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+    filter: drop-shadow(0 0 12px var(--primary));
+    box-shadow: 0 0 20px rgba(0,0,0,0.5), inset 0 0 20px rgba(0,0,0,0.1);
     overflow: visible;
-    color: var(--primary);
+    color: black;
+    border-radius: 4px;
   }
 
   .qr-hologram svg {
@@ -347,7 +349,7 @@
     height: 100%;
     display: block;
     flex-shrink: 0;
-    fill: currentColor;
+    fill: black;
   }
 
   /* Tech Filler Telemetry */
@@ -442,7 +444,7 @@
           <div class="h-1 w-12 bg-primary mt-1.5 opacity-80"></div>
         </div>
         <div class="text-[12px] font-mono text-white/40 bg-black/40 px-3 py-1.5 rounded border border-white/5 flex gap-4 items-center leading-none">
-          <span>TIME: <%= Time.now.strftime("%H:%M") %></span>
+          <span>TIME: <%= Time.now.strftime("%H:%M") %> UTC</span>
           <span class="text-primary/60 border-l border-white/10 pl-4">BLK: #<%= @btc_height || "888888" %></span>
         </div>
       </div>
