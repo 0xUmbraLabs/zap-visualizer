@@ -64,26 +64,23 @@ module NostrService
     private
 
     def fetch_btc_height
-      # Use a new cache key to avoid old #888888 results
-      Rails.cache.fetch("btc_height_v_final_1", expires_in: 5.minutes) do
+      # Use a dedicated cache key for real height
+      Rails.cache.fetch("btc_height_real_v6", expires_in: 5.minutes) do
         begin
           uri = URI("https://mempool.space/api/blocks/tip/height")
-          puts "[DEBUG] Fetching BTC height from: #{uri}"
-          
           http = create_http_client(uri)
           request = Net::HTTP::Get.new(uri)
           response = http.request(request)
-          
           if response.code == "200"
             height = response.body.strip
-            puts "[DEBUG] BTC Height Success: #{height}"
+            puts "[DEBUG] BTC Height SUCCESS: #{height}"
             height
           else
-            puts "[DEBUG] BTC Height API Fail: #{response.code}"
+            puts "[DEBUG] BTC Height FAILED: #{response.code}"
             nil
           end
         rescue => e
-          puts "[DEBUG] BTC Height Error: #{e.message}"
+          puts "[DEBUG] BTC Height ERROR: #{e.message}"
           nil
         end
       end
@@ -92,6 +89,12 @@ module NostrService
     def create_http_client(uri)
       proxy_url = ENV['http_proxy'] || ENV['HTTP_PROXY'] || ENV['all_proxy']
       proxy = proxy_url ? URI.parse(proxy_url) : nil
+      
+      # Mask proxy in logs
+      if proxy
+        masked = "#{proxy.scheme}://#{proxy.host}:****"
+        puts "[DEBUG] HTTP Proxy: #{masked}"
+      end
       
       http = Net::HTTP.new(uri.host, uri.port, proxy&.host, proxy&.port)
       http.use_ssl = (uri.scheme == "https")
