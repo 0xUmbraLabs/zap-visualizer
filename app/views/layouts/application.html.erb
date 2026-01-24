@@ -14,21 +14,31 @@
     <% og_title = if profile_name.present?
                       "#{profile_name}'s Nostr Identity"
                    else
-                     "Zap Visualizer Nostr Identity Card"
+                      "Zap Visualizer Nostr Identity Card"
                    end %>
     <% og_description = if profile_name.present?
-                        "Total Sats: #{@total_sats.to_s} - #{profile_name} (#{profile_about})"
-                      else
-                        "Total Sats verified by ZapVisualizer"
-                      end %>
+                         "Total Sats: #{@total_sats.to_s} - #{profile_name} (#{profile_about})"
+                       else
+                         "Total Sats verified by ZapVisualizer"
+                       end %>
+    <% og_image = if @npub.present? && @theme.present?
+                    "#{request.base_url}/downloads/#{@npub}_#{@theme}.png"
+                  else
+                    "#{request.base_url}/og-default.png"
+                  end %>
     <meta property="og:title" content="<%= og_title %>">
     <meta property="og:description" content="<%= og_description %>">
-    <meta property="og:image" content="<%= request.base_url %>/downloads/<%= @npub %>.png">
+    <meta property="og:image" content="<%= og_image %>">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    <meta property="og:url" content="<%= request.original_url %>">
+    <meta property="og:type" content="website">
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="<%= request.base_url %><%= content_for(:og_image_path) || "/zaps/#{@npub}.png?theme=#{@theme}" %>">
+    <meta name="twitter:title" content="<%= og_title %>">
+    <meta name="twitter:description" content="<%= og_description %>">
+    <meta name="twitter:image" content="<%= og_image %>">
+    <meta name="twitter:url" content="<%= request.original_url %>">
     <!-- Favicon and Manifest -->
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/icon.png" type="image/png">

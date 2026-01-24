@@ -37,7 +37,7 @@ class ZapsController < ApplicationController
           @btc_height = result[:btc_height] || "888888"
           @relay_url = result[:relay_url]
 
-          # Proactively trigger image generation for social previews
+          # Ensure screenshot exists for social preview (generate if missing)
           GenerateImageJob.perform_later(@npub, @stats_data, @theme)
         end
       end
