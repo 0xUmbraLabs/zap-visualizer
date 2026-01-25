@@ -8,7 +8,8 @@ class ImageGenerator
   def initialize(npub, theme = "matrix")
     @npub = npub
     @theme = theme
-    @url = "http://localhost:3000/zaps/#{npub}?theme=#{theme}"
+    host = ENV.fetch('APP_HOST', 'localhost:3000')
+    @url = "http://#{host}/zaps/#{npub}?theme=#{theme}"
   end
 
   def generate

@@ -33,6 +33,22 @@
 
 # Ignore master key for decrypting credentials and more.
 /config/master.key
+/config/credentials/*.key
+
+# Ignore node_modules and editor files
+/node_modules/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Ignore user-generated images in downloads
+/public/downloads/*.png
+!/public/downloads/preview.png
+!/public/downloads/og-default.png
+
+# Ignore secret files
+tmp/local_secret.txt
 
 /app/assets/builds/*
 !/app/assets/builds/.keep

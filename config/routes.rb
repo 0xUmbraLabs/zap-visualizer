@@ -13,11 +13,6 @@ Rails.application.routes.draw do
 
   get "error", to: redirect("/")
 
-  resource :session, only: [ :new, :create, :destroy ]
-  get "login", to: "sessions#new", as: :login
-  post "login", to: "sessions#create"
-  delete "logout", to: "sessions#destroy", as: :logout
-
   get "signup", to: redirect("/login"), as: :new_registration
   get "password/reset", to: redirect("/login"), as: :new_password_reset
 
