@@ -377,18 +377,18 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin-left: 0.5rem;
+    margin-left: 0.25rem;
   }
 
   .help-icon {
-    width: 22px;
-    height: 22px;
+    width: 18px;
+    height: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: help;
     transition: all 0.3s ease;
-    filter: drop-shadow(0 0 4px var(--primary));
+    filter: drop-shadow(0 0 3px var(--primary));
   }
 
   .help-icon svg {
@@ -397,8 +397,8 @@
   }
 
   .help-icon:hover {
-    filter: drop-shadow(0 0 8px var(--primary)) drop-shadow(0 0 12px var(--accent));
-    transform: scale(1.1);
+    filter: drop-shadow(0 0 6px var(--primary)) drop-shadow(0 0 10px var(--accent));
+    transform: scale(1.15);
   }
 
   .help-icon:hover .hex-outer {
@@ -607,14 +607,14 @@
   <!-- END: DATA-SLATE CARD -->
   <!-- ========== TACTICAL CONTROL DECK (Floating Dock, Screenshot Excluded) ========== -->
   <div class="w-full max-w-[440px] md:max-w-[900px] mt-4" data-screenshot-exclude>
-    <!-- Dock Container -->
-    <div class="flex items-center justify-center gap-3 md:gap-4 py-3 px-4
-                bg-black/40 backdrop-blur-md
-                border border-white/10
-                rounded-lg
-                shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+     <!-- Dock Container -->
+     <div class="flex items-center justify-center gap-3 md:gap-4 py-3 px-4
+                 bg-black/40 backdrop-blur-md
+                 border border-white/10
+                 rounded-lg
+                 shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
       <!-- Download Button -->
-      <div id="image_generation_<%= @npub %>" class="m-0">
+      <div id="image_generation_<%= @npub %>" class="m-0 mr-3 md:mr-4">
         <%= form_with url: capture_zap_path(@npub), method: :post, data: { turbo_stream: true } do %>
           <%= hidden_field_tag :total_sats, @total_sats %>
           <%= hidden_field_tag :recent_zaps, @recent_zaps.to_json %>
