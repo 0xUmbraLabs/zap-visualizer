@@ -381,25 +381,34 @@
   }
 
   .help-icon {
-    width: 20px;
-    height: 20px;
-    border: 1px solid var(--primary);
-    color: var(--primary);
-    border-radius: 50%;
+    width: 22px;
+    height: 22px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 11px;
-    font-weight: 700;
     cursor: help;
     transition: all 0.3s ease;
-    box-shadow: 0 0 6px var(--accent);
+    filter: drop-shadow(0 0 4px var(--primary));
+  }
+
+  .help-icon svg {
+    width: 100%;
+    height: 100%;
   }
 
   .help-icon:hover {
-    background: var(--primary);
-    color: black;
-    box-shadow: 0 0 12px var(--primary);
+    filter: drop-shadow(0 0 8px var(--primary)) drop-shadow(0 0 12px var(--accent));
+    transform: scale(1.1);
+  }
+
+  .help-icon:hover .hex-outer {
+    stroke: var(--accent);
+    fill: var(--primary);
+    fill-opacity: 0.2;
+  }
+
+  .help-icon:hover .icon-text {
+    fill: var(--accent);
   }
 
   .tooltip-box {
@@ -625,7 +634,7 @@
           </button>
         <% end %>
       </div>
-      <!-- Share Button -->
+        <!-- Share Button -->
       <div class="flex items-center gap-2">
         <button onclick="copyLiveLink()" id="copy-link-btn"
               class="group flex items-center gap-2 px-3 md:px-4 py-2
@@ -640,8 +649,19 @@
           </svg>
           <span class="control-button-label hidden md:inline">SHARE</span>
         </button>
-        <div class="help-tooltip">
-          <span class="help-icon">?</span>
+        <div class="help-tooltip" title="Learn about sharing">
+          <div class="help-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <polygon
+                points="12,2 21,7 21,17 12,22 3,17 3,7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                class="hex-outer"/>
+              <circle cx="12" cy="10" r="1.5" fill="currentColor" class="icon-dot"/>
+              <rect x="10.5" y="12.5" width="3" height="7" rx="0.5" fill="currentColor" class="icon-bar"/>
+            </svg>
+          </div>
           <div class="tooltip-box">
             Share link auto-displays your Nostr identity card on X/Twitter. Copy link & paste in your post.
           </div>
