@@ -4,7 +4,7 @@
 
 Zap Visualizer is a tool that transforms Nostr users' Zap statistics into visually stunning, cyberpunk-themed identity cards. Perfect for sharing on social media to showcase your participation in the Bitcoin ecosystem.
 
-![Zap Visualizer Example](https://zap.0xumbralabs.xyz/preview.png)
+![Zap Visualizer Example](https://zap.0xumbralabs.xyz/public/downloads/preview.png)
 
 ## Core Features
 
