@@ -5,11 +5,10 @@
 Zap Visualizer is a specialized tool that transforms your Nostr Zap statistics into visually stunning, neon-drenched identity cards. Perfect for sharing on social media to showcase your impact in the Bitcoin ecosystem.
 
 ![Zap Visualizer Preview](public/preview.png)
-*(Note: Add your screenshot as `public/preview.png` to display it here)*
 
 ## 🚀 Key Features
 
-- **Decentralized Data**: Fetches real-time profile metadata (Kind 0) and Zap statistics (Kind 9735) directly from the Nostr protocol.
+- **Decentralized Data**: Fetches real-time profile metadata (Kind 0) and Zap statistics (Kind 9735) directly from Nostr protocol.
 - **5 Multi-Style Themes**: Choose your vibe from **Matrix**, **Cyberpunk**, **Oceanic**, **Inferno**, or **Royal**.
 - **Data-Driven Visuals**: Automatically calculates and displays:
   - **Total Sats Received**: Your total ecosystem impact.
