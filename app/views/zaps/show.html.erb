@@ -670,9 +670,9 @@
               <rect x="10.5" y="12.5" width="3" height="7" rx="0.5" fill="currentColor" class="icon-bar"/>
             </svg>
           </div>
-          <div class="tooltip-box">
-            Share link auto-displays your Nostr identity card on X/Twitter. Copy link & paste in your post.
-          </div>
+           <div class="tooltip-box">
+             Copy OG image link. Paste in your Twitter post to display the card preview.
+           </div>
         </div>
       </div>
     </div>
@@ -681,24 +681,71 @@
   <div class="w-full max-w-[440px] md:max-w-[900px] mt-8 flex flex-col gap-6">
   </div>
 </div>
-<script>
+  <script>
   function copyLiveLink() {
     const btn = document.getElementById('copy-link-btn');
-    navigator.clipboard.writeText(window.location.href);
-    const span = btn.querySelector('.control-button-label');
-    const originalText = span.innerText;
-
-    // Some buttons might have dot, some not
-    const dot = btn.querySelector('.control-button-center-dot');
-
-    span.innerText = "COPIED!";
-    span.style.color = "var(--primary)";
-    btn.style.borderColor = "var(--primary)";
-
-    setTimeout(() => {
-      span.innerText = originalText;
-      span.style.color = "";
-      btn.style.borderColor = "";
-    }, 2000);
+    
+    // Use Rails helper to get the full URL with theme
+    const shareLink = "<%= zap_url(@npub, theme: @theme) %>";
+    
+    console.log("Copy button clicked");
+    console.log("Share Link:", shareLink);
+    
+    const copyToClipboard = (text) => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text)
+          .then(() => {
+            console.log("Clipboard API: SUCCESS");
+            updateUI("COPIED!");
+          })
+          .catch((err) => {
+            console.error("Clipboard API: FAILED", err);
+            fallbackCopy(text);
+          });
+      }
+      fallbackCopy(text);
+    };
+    
+    const fallbackCopy = (text) => {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      
+      try {
+        textarea.select();
+        const successful = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (successful) {
+          updateUI("COPIED!");
+        } else {
+          alert("Failed to copy link.");
+        }
+      } catch (err) {
+        console.error("execCommand ERROR:", err);
+        if (textarea.parentNode) document.body.removeChild(textarea);
+        alert("Failed to copy link.");
+      }
+    };
+    
+    const updateUI = (message) => {
+      const span = btn.querySelector('.control-button-label');
+      const originalText = span?.innerText || 'SHARE';
+      
+      if (span) {
+        span.innerText = message;
+        span.style.color = "var(--primary)";
+        btn.style.borderColor = "var(--primary)";
+        
+        setTimeout(() => {
+          span.innerText = originalText;
+          span.style.color = "";
+          btn.style.borderColor = "";
+        }, 2000);
+      }
+    };
+    
+    copyToClipboard(shareLink);
   }
 </script>

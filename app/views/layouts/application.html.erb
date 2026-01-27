@@ -28,7 +28,7 @@
                   end %>
     <meta property="og:title" content="<%= og_title %>">
     <meta property="og:description" content="<%= og_description %>">
-    <meta property="og:image" content="<%= og_image %>">
+    <meta property="og:image" content="<%= @og_image %><%= request.query_string %>">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:url" content="<%= request.original_url %>">
@@ -37,7 +37,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="<%= og_title %>">
     <meta name="twitter:description" content="<%= og_description %>">
-    <meta name="twitter:image" content="<%= og_image %>">
+    <meta name="twitter:image" content="<%= @og_image %><%= request.query_string %>">
     <meta name="twitter:url" content="<%= request.original_url %>">
     <!-- Favicon and Manifest -->
     <link rel="manifest" href="/manifest.json">
