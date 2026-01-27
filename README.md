@@ -1,91 +1,55 @@
-# Zap Visualizer
+# ⚡ Zap Visualizer
 
-> **Create Cyberpunk Identity Cards for Your Nostr Profile**
+> **Level up your Nostr identity with high-octane Cyberpunk Identity Cards.**
 
-Zap Visualizer is a tool that transforms Nostr users' Zap statistics into visually stunning, cyberpunk-themed identity cards. Perfect for sharing on social media to showcase your participation in the Bitcoin ecosystem.
+Zap Visualizer is a specialized tool that transforms your Nostr Zap statistics into visually stunning, neon-drenched identity cards. Perfect for sharing on social media to showcase your impact in the Bitcoin ecosystem.
 
-![Zap Visualizer Example](https://zap.0xumbralabs.xyz/preview.png)
+![Zap Visualizer Preview](public/preview.png)
+*(Note: Add your screenshot as `public/preview.png` to display it here)*
 
-## Core Features
+## 🚀 Key Features
 
-- **Nostr Integration**: Fetches real-time profile metadata (Kind 0) and Zap statistics (Kind 9735) via NIP-05 and Nostr relays
-- **Cyberpunk Aesthetics**: Features neon-drenched, glitch-art inspired UI with multiple themes (Matrix, Cyberpunk, Oceanic, Inferno, Royal)
-- **Identity Cards**: Generates downloadable, high-resolution PNG cards showcasing:
-  - Total Sats Received (Impact)
-  - Transaction Count (Events)
-  - Average Zap Size
-  - User Avatar & Bio (or randomized cyberpunk quotes)
-  - NIP-05 Verification Address
-  - Dynamic QR Code to user's profile
-- **Privacy First**: No user accounts, no tracking, no database persistence of user data
-- **Tech Stack**: Built with Ruby on Rails 7, TailwindCSS, Hotwire (Turbo/Stimulus), and Puppeteer for headless image generation
+- **Decentralized Data**: Fetches real-time profile metadata (Kind 0) and Zap statistics (Kind 9735) directly from the Nostr protocol.
+- **5 Multi-Style Themes**: Choose your vibe from **Matrix**, **Cyberpunk**, **Oceanic**, **Inferno**, or **Royal**.
+- **Data-Driven Visuals**: Automatically calculates and displays:
+  - **Total Sats Received**: Your total ecosystem impact.
+  - **Transaction Count**: Total number of zap events.
+  - **NIP-05 Verification**: Showcases your verified identity.
+  - **Dynamic QR Code**: Instant routing to your Nostr profile.
+- **Cyberpunk Aesthetics**: Glitch-art inspired UI with CRT scanlines, neon glows, and tactical data overlays.
+- **High-Res Downloads**: Generate and download high-quality PNGs ready for sharing.
 
-## Getting Started
+## 🛡️ Privacy & Ethics
 
-### Prerequisites
+- **No Tracking**: We don't use cookies or analytics.
+- **No Persistence**: Your personal Nostr data is fetched on-the-fly and never permanently stored in our database.
+- **Open Source**: Transparent and auditable codebase.
 
-- Ruby 3.3.4+
-- PostgreSQL
-- Chrome/Chromium (for Puppeteer image generation)
-- Node.js & Yarn (for asset compilation)
+## 🛠️ Technical Overview
 
-### Installation
+Built for performance and stability:
+- **Core**: Ruby on Rails 7.2 + PostgreSQL.
+- **Real-time**: Hotwire (Turbo & Stimulus) for seamless theme switching.
+- **Rendering**: Headless Chrome (Puppeteer) for pixel-perfect image generation.
+- **Deployment**: Fully Dockerized for easy local or cloud setup.
 
-1. **Clone the repository**
+---
+
+## 🏗️ Quick Setup
+
+If you wish to run a local instance:
+
+1. **Environment**: Ensure you have Docker installed.
+2. **Launch**: 
    ```bash
-   git clone https://github.com/0xUmbraLabs/zap-visualizer.git
-   cd zap-visualizer
+   docker-compose up -d
    ```
-
-2. **Install dependencies**
-   ```bash
-   bundle install
-   yarn install
-   ```
-
-3. **Setup Database**
+3. **Initialize**:
    ```bash
    bin/rails db:prepare
    ```
-
-4. **Environment Configuration**
-   Copy `.env.example` to `.env` and configure your settings:
-   ```bash
-   cp .env.example .env
-   ```
-
-### Running Locally
-
-Start the Rails server and background jobs:
-
-```bash
-bin/dev
-```
-Or manually:
-```bash
-bin/rails server
-bundle exec rake solid_queue:start
-```
-
-Visit `http://localhost:3000` to start generating cards.
-
-## Usage
-
-1. Enter your Nostr `npub` (e.g., `npub1...`) on the home page.
-2. Select a visual theme.
-3. View your generated Cyberpunk Identity Card.
-4. Click **DOWNLOAD** to save the card as a PNG image.
-
-## Architecture
-
-- **Backend**: Ruby on Rails 7.2 (API + HTML)
-- **Frontend**: Hotwire (Turbo Streams for real-time updates) + TailwindCSS
-- **Image Generation**: `Grover` gem wrapping `Puppeteer` to screenshot the card UI
-- **Job Queue**: `Solid Queue` (DB-backed) for async processing
-
-## License
-
-MIT License. See [LICENSE](LICENSE) for details.
+4. **Access**: Open `http://localhost:3001`
 
 ---
+
 *Built with ⚡ by [0xUmbraLabs](https://0xumbralabs.xyz)*
