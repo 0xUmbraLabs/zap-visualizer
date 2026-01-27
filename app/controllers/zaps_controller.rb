@@ -37,8 +37,10 @@ class ZapsController < ApplicationController
           @btc_height = result[:btc_height] || "888888"
           @relay_url = result[:relay_url]
 
-          # Ensure screenshot exists for social preview (generate if missing)
-          GenerateImageJob.perform_later(@npub, @stats_data, @theme)
+          # Phase 1: Disabled auto-screenshot generation
+          # Screenshot now generated only on explicit Download button click
+          # This eliminates background job crashes and Chrome stability issues
+          # GenerateImageJob.perform_later(@npub, @stats_data, @theme)
         end
       end
 
@@ -81,13 +83,30 @@ class ZapsController < ApplicationController
       recent_zaps: recent_zaps
     }
 
-    filepath = ImageGenerator.generate_screenshot(@npub, theme: theme)
+    Rails.logger.info "[Capture] Starting screenshot generation for #{@npub} (theme: #{theme})"
 
-    if File.exist?(filepath)
-      filename = "umbra_zap_#{@npub[0..8]}_#{@theme}.png"
-      send_file filepath, type: "image/png", disposition: "attachment", filename: filename
-    else
-      flash[:alert] = "Failed to generate image"
+    begin
+      filepath = Timeout.timeout(45) do
+        ImageGenerator.generate_screenshot(@npub, theme: theme)
+      end
+
+      if File.exist?(filepath)
+        filename = "umbra_zap_#{@npub[0..8]}_#{@theme}.png"
+        Rails.logger.info "[Capture] Screenshot generated successfully: #{filename}"
+        send_file filepath, type: "image/png", disposition: "attachment", filename: filename
+      else
+        Rails.logger.error "[Capture] Screenshot file not found: #{filepath}"
+        flash[:alert] = "Screenshot generation failed. Please try again."
+        redirect_to zap_path(@npub, theme: theme)
+      end
+    rescue Timeout::Error => e
+      Rails.logger.error "[Capture] Timeout after 45s: #{e.message}"
+      flash[:alert] = "Screenshot generation timed out. Please try again."
+      redirect_to zap_path(@npub, theme: theme)
+    rescue => e
+      Rails.logger.error "[Capture] Failed: #{e.class} - #{e.message}"
+      Rails.logger.error "[Capture] Backtrace: #{e.backtrace.first(5).join("\n")}"
+      flash[:alert] = "Screenshot generation failed: #{e.message}"
       redirect_to zap_path(@npub, theme: theme)
     end
   end
