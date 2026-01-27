@@ -8,13 +8,13 @@ class ImageGenerator
   def initialize(npub, theme = "matrix")
     @npub = npub
     @theme = theme
-    host = ENV.fetch('APP_HOST', 'localhost:3000')
+    host = ENV.fetch("APP_HOST", "localhost:3001")
     @url = "http://#{host}/zaps/#{npub}?theme=#{theme}"
 
     Rails.logger.debug "[ImageGenerator] Starting: npub=#{@npub}, theme=#{@theme}"
     Rails.logger.debug "[ImageGenerator] URL: #{@url}"
     Rails.logger.debug "[ImageGenerator] Chrome path: #{chrome_path}"
-    Rails.logger.debug "[ImageGenerator] APP_HOST: #{ENV.fetch('APP_HOST', 'localhost:3000')}"
+    Rails.logger.debug "[ImageGenerator] APP_HOST: #{ENV.fetch('APP_HOST', 'localhost:3001')}"
   end
 
   def generate

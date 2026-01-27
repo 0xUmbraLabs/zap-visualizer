@@ -1,0 +1,39 @@
+[Unit]
+Description=Zap Visualizer - Web Server
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=lordofmetis
+WorkingDirectory=/home/lordofmetis/umbra/zap_visualizer
+Environment="PATH=/home/lordofmetis/.rbenv/shims:/home/lordofmetis/.rbenv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="RAILS_ENV=development"
+Environment="PORT=3001"
+Environment="APP_HOST=localhost:3001"
+
+# Database Configuration
+Environment="DATABASE_HOST=127.0.0.1"
+Environment="DATABASE_USERNAME=postgres"
+Environment="DATABASE_PASSWORD=postgres"
+
+# Load environment variables from .env file
+EnvironmentFile=/home/lordofmetis/umbra/zap_visualizer/.env
+
+# Start Rails server
+ExecStart=/home/lordofmetis/.rbenv/shims/bundle exec rails server -p 3001 -b 0.0.0.0
+
+# Restart policy
+Restart=always
+RestartSec=10
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=zap-visualizer-web
+
+[Install]
+WantedBy=multi-user.target
