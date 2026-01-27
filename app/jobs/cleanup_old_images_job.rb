@@ -10,6 +10,7 @@ class CleanupOldImagesJob < ApplicationJob
     downloads_dir.children.each do |file|
       next unless file.file?
       next unless file.extname == ".png"
+      next if [ "og-default.png", "preview.png" ].include?(file.basename.to_s)
 
       if file.mtime < cutoff_time
         file.delete
